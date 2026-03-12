@@ -116,13 +116,15 @@ async def create_scan(scan_input: ScanCreate):
 
 @api_router.post("/text-to-speech")
 async def text_to_speech(request: TextToSpeechRequest):
+    # Validate text
+    if not request.text:
+        raise HTTPException(status_code=400, detail="Text is required")
+    
+    # Limit text length
+    if len(request.text) > 4096:
+        raise HTTPException(status_code=400, detail="Text too long (max 4096 characters)")
+    
     try:
-        if not request.text:
-            raise HTTPException(status_code=400, detail="Text is required")
-        
-        # Limit text length
-        if len(request.text) > 4096:
-            raise HTTPException(status_code=400, detail="Text too long (max 4096 characters)")
         
         # Initialize TTS
         tts = OpenAITextToSpeech(api_key=LLM_API_KEY)
