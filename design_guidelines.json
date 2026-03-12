@@ -1,0 +1,149 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "AccessLens",
+      "tone": "Empowering, Clear, Stable, Trustworthy",
+      "description": "A precision tool for visual accessibility, prioritizing clarity over decoration."
+    },
+    "typography": {
+      "font_family": {
+        "headings": "Manrope, sans-serif",
+        "body": "Public Sans, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "weights": {
+        "regular": 400,
+        "medium": 500,
+        "bold": 700,
+        "black": 900
+      },
+      "scale": {
+        "h1": "text-4xl md:text-5xl font-extrabold tracking-tight",
+        "h2": "text-3xl md:text-4xl font-bold tracking-tight",
+        "h3": "text-2xl md:text-3xl font-bold",
+        "body_lg": "text-lg md:text-xl leading-relaxed",
+        "body_base": "text-base md:text-lg leading-relaxed",
+        "caption": "text-sm font-medium tracking-wide uppercase"
+      },
+      "rules": [
+        "NEVER use font weights below 400 (Light/Thin are FORBIDDEN).",
+        "Headings must use 'Manrope'. Body must use 'Public Sans'.",
+        "Line height should be loose (1.6) for body text to aid reading.",
+        "Letter spacing for headings should be tight (-0.02em), but normal for body."
+      ]
+    },
+    "colors": {
+      "palette": {
+        "light": {
+          "background": "#FFFFFF",
+          "foreground": "#000000",
+          "primary": "#000000",
+          "primary_foreground": "#FFFFFF",
+          "secondary": "#F4F4F5",
+          "secondary_foreground": "#18181B",
+          "accent": "#FFD700",
+          "accent_foreground": "#000000",
+          "destructive": "#DC2626",
+          "destructive_foreground": "#FFFFFF",
+          "border": "#000000",
+          "input": "#E4E4E7",
+          "ring": "#000000"
+        },
+        "dark": {
+          "background": "#000000",
+          "foreground": "#FFFFFF",
+          "primary": "#FFFFFF",
+          "primary_foreground": "#000000",
+          "secondary": "#27272A",
+          "secondary_foreground": "#FFFFFF",
+          "accent": "#FFD700",
+          "accent_foreground": "#000000",
+          "destructive": "#EF4444",
+          "destructive_foreground": "#FFFFFF",
+          "border": "#FFFFFF",
+          "input": "#27272A",
+          "ring": "#FFD700"
+        }
+      },
+      "usage_rules": [
+        "Contrast Ratio: All text MUST meet WCAG AAA (7:1).",
+        "Borders: Use 2px solid borders for inputs and cards to ensure visibility.",
+        "Focus States: MUST use a thick (3px) outline in Accent color (#FFD700 or Blue).",
+        "No subtle grays for essential text. Use Zinc-700 or darker in light mode."
+      ]
+    },
+    "layout": {
+      "spacing": {
+        "container_padding": "p-6 md:p-8",
+        "section_gap": "gap-8 md:gap-12",
+        "item_gap": "gap-4"
+      },
+      "grid_strategy": "Mobile-first stacked layout. Use 'grid-cols-1' by default. On desktop, use 'grid-cols-12' with 'col-span-6' for split views.",
+      "touch_targets": "All interactive elements MUST be at least 48px (h-12) in height."
+    },
+    "components": {
+      "buttons": {
+        "default": "h-14 px-8 rounded-xl text-lg font-bold border-2 border-transparent hover:border-black hover:bg-white hover:text-black transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 active:shadow-none",
+        "secondary": "h-14 px-8 rounded-xl text-lg font-bold bg-white text-black border-2 border-black hover:bg-zinc-100 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 active:shadow-none",
+        "ghost": "h-12 px-6 rounded-lg font-medium hover:bg-zinc-100 text-base"
+      },
+      "cards": {
+        "style": "bg-white border-2 border-black rounded-2xl p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]",
+        "hover": "hover:-translate-y-1 hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transition-transform"
+      },
+      "inputs": {
+        "style": "h-14 rounded-xl border-2 border-black px-4 text-lg focus-visible:ring-4 focus-visible:ring-yellow-400 focus-visible:ring-offset-0"
+      }
+    },
+    "visual_enhancers": {
+      "icons": "Use 'Lucide React' icons. Stroke width MUST be 2px or 2.5px for visibility.",
+      "textures": "Avoid noisy textures that reduce contrast. Use solid, flat colors.",
+      "animations": "Micro-interactions only. No sweeping parallax. Use 'framer-motion' for smooth layout changes (layout prop)."
+    },
+    "accessibility": {
+      "aria": "All interactive elements must have aria-labels if no text is present.",
+      "focus": "Visible focus indicators are MANDATORY.",
+      "screen_reader": "Ensure logical tab order. Use semantic HTML (<main>, <nav>, <article>)."
+    }
+  },
+  "assets": {
+    "images": {
+      "demo_samples": [
+        {
+          "url": "https://images.unsplash.com/photo-1690725657997-ece796250bdf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwxfHxwcm9kdWN0JTIwbGFiZWwlMjB0ZXh0JTIwY2xvc2UlMjB1cHxlbnwwfHx8fDE3NzMzNDIzNTF8MA&ixlib=rb-4.1.0&q=85",
+          "alt": "Aesop product label close-up",
+          "category": "demo"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1729700985357-d81e41c8b53c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHw0fHxwcm9kdWN0JTIwbGFiZWwlMjB0ZXh0JTIwY2xvc2UlMjB1cHxlbnwwfHx8fDE3NzMzNDIzNTF8MA&ixlib=rb-4.1.0&q=85",
+          "alt": "Supplement facts label text",
+          "category": "demo"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1707692114794-b5364fbd631c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwxfHxzdHJlZXQlMjBzaWduJTIwdGV4dHxlbnwwfHx8fDE3NzMzNDIzNTV8MA&ixlib=rb-4.1.0&q=85",
+          "alt": "Road closed street sign",
+          "category": "demo"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1714375123797-2be5b2c7bcc3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwzfHxzdHJlZXQlMjBzaWduJTIwdGV4dHxlbnwwfHx8fDE3NzMzNDIzNTV8MA&ixlib=rb-4.1.0&q=85",
+          "alt": "Stop sign red",
+          "category": "demo"
+        }
+      ]
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. INSTALL FONTS: Add '@fontsource/manrope' and '@fontsource/public-sans' to package.json immediately.",
+    "2. TAILWIND CONFIG: Update tailwind.config.js to use the specific colors and border radius defined above.",
+    "3. SHADCN OVERRIDE: When using Shadcn components, YOU MUST override the default styles to match the 'Neo-Brutalist' accessible style (thick borders, hard shadows). Do not use the default soft styles.",
+    "4. HIGH CONTRAST TOGGLE: Implement a context/provider for High Contrast mode that swaps the CSS variables.",
+    "5. TESTING: Add 'data-testid' to every button, input, and link.",
+    "6. DO NOT use gradients for text or backgrounds. Flat colors only for maximum readability."
+  ],
+  "universal_guidelines": [
+    "Avoid 'AI slop' - no generic centered layouts.",
+    "Use 2-3x more spacing than typical.",
+    "Every interaction needs a micro-animation (scale, color shift).",
+    "Use 'sonner' for toasts."
+  ]
+}
