@@ -71,10 +71,11 @@ async def root():
 
 @api_router.post("/scan", response_model=Scan)
 async def create_scan(scan_input: ScanCreate):
+    # Validate base64 image
+    if not scan_input.image_base64:
+        raise HTTPException(status_code=400, detail="Image is required")
+    
     try:
-        # Validate base64 image
-        if not scan_input.image_base64:
-            raise HTTPException(status_code=400, detail="Image is required")
         
         # Create LLM chat instance
         chat = LlmChat(
