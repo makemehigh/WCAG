@@ -1,34 +1,121 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+.App {
+  min-height: 100vh;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.scanner-container {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+.camera-preview {
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  border: 2px solid black;
 }
 
-.App-link {
-    color: #61dafb;
+.scan-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80%;
+  height: 60%;
+  border: 3px dashed #FFD700;
+  border-radius: 1rem;
+  pointer-events: none;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+.btn-brutal {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn-brutal:active {
+  transform: translateY(2px);
+  box-shadow: 2px 2px 0px 0px rgba(0,0,0,1);
+}
+
+.card-brutal {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-brutal:hover {
+  transform: translateY(-2px);
+  box-shadow: 8px 8px 0px 0px rgba(0,0,0,1);
+}
+
+/* Audio Player Styles */
+.audio-player {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: white;
+  border: 2px solid black;
+  border-radius: 1rem;
+  box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+}
+
+.audio-controls button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: black;
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.audio-controls button:active {
+  transform: scale(0.95);
+}
+
+.audio-progress {
+  flex: 1;
+  height: 8px;
+  background: #E4E4E7;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.audio-progress-bar {
+  height: 100%;
+  background: #FFD700;
+  transition: width 0.1s linear;
+}
+
+/* Loading Animation */
+.loading-spinner {
+  border: 3px solid #E4E4E7;
+  border-top: 3px solid #000;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Scan Animation */
+.scan-line {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: #FFD700;
+  animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+  0% { top: 0%; }
+  50% { top: 100%; }
+  100% { top: 0%; }
 }

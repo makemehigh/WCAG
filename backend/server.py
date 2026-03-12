@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, UploadFile, File, HTTPException
+from fastapi.responses import Response
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,14 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-
+import base64
+from io import BytesIO
+from PIL import Image
+from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
+from emergentintegrations.llm.openai import OpenAITextToSpeech
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,46 +30,177 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# LLM API Key
+LLM_API_KEY = os.getenv("EMERGENT_LLM_KEY", "")
 
 # Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class ScanCreate(BaseModel):
+    image_base64: str
+    settings: Optional[dict] = {}
+
+class Scan(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
+    extracted_text: str
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    settings: dict = {}
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class TextToSpeechRequest(BaseModel):
+    text: str
+    voice: str = "alloy"
+    speed: float = 1.0
 
-# Add your routes to the router instead of directly to app
+class SettingsModel(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    font_size: str = "base"  # base, lg, xl
+    high_contrast: bool = False
+    color_blind_mode: Optional[str] = None  # protanopia, deuteranopia, tritanopia, achromatopsia
+
+class SettingsCreate(BaseModel):
+    font_size: str = "base"
+    high_contrast: bool = False
+    color_blind_mode: Optional[str] = None
+
+# Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "AccessLens API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+@api_router.post("/scan", response_model=Scan)
+async def create_scan(scan_input: ScanCreate):
+    try:
+        # Validate base64 image
+        if not scan_input.image_base64:
+            raise HTTPException(status_code=400, detail="Image is required")
+        
+        # Create LLM chat instance
+        chat = LlmChat(
+            api_key=LLM_API_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message="You are an OCR assistant. Extract ALL visible text from images with high accuracy. Preserve formatting, line breaks, and structure. If no text is found, respond with 'No text detected.'"
+        )
+        chat.with_model("openai", "gpt-5.2")
+        
+        # Create image content from base64
+        image_content = ImageContent(image_base64=scan_input.image_base64)
+        
+        # Create user message with image
+        user_message = UserMessage(
+            text="Please extract and return all text visible in this image. Maintain the original formatting and structure.",
+            file_contents=[image_content]
+        )
+        
+        # Get text extraction
+        extracted_text = await chat.send_message(user_message)
+        
+        # Create scan object
+        scan_obj = Scan(
+            extracted_text=extracted_text,
+            settings=scan_input.settings or {}
+        )
+        
+        # Save to database
+        doc = scan_obj.model_dump()
+        doc['timestamp'] = doc['timestamp'].isoformat()
+        await db.scans.insert_one(doc)
+        
+        return scan_obj
+        
+    except Exception as e:
+        logging.error(f"Error in scan: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to process image: {str(e)}")
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.post("/text-to-speech")
+async def text_to_speech(request: TextToSpeechRequest):
+    try:
+        if not request.text:
+            raise HTTPException(status_code=400, detail="Text is required")
+        
+        # Limit text length
+        if len(request.text) > 4096:
+            raise HTTPException(status_code=400, detail="Text too long (max 4096 characters)")
+        
+        # Initialize TTS
+        tts = OpenAITextToSpeech(api_key=LLM_API_KEY)
+        
+        # Generate speech
+        audio_bytes = await tts.generate_speech(
+            text=request.text,
+            model="tts-1",
+            voice=request.voice,
+            speed=request.speed
+        )
+        
+        # Return audio as response
+        return Response(content=audio_bytes, media_type="audio/mpeg")
+        
+    except Exception as e:
+        logging.error(f"Error in TTS: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to generate speech: {str(e)}")
+
+@api_router.get("/scans", response_model=List[Scan])
+async def get_scans():
+    try:
+        scans = await db.scans.find({}, {"_id": 0}).sort("timestamp", -1).limit(50).to_list(50)
+        
+        # Convert ISO string timestamps back to datetime
+        for scan in scans:
+            if isinstance(scan['timestamp'], str):
+                scan['timestamp'] = datetime.fromisoformat(scan['timestamp'])
+        
+        return scans
+    except Exception as e:
+        logging.error(f"Error getting scans: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve scans")
+
+@api_router.delete("/scans/{scan_id}")
+async def delete_scan(scan_id: str):
+    try:
+        result = await db.scans.delete_one({"id": scan_id})
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Scan not found")
+        return {"message": "Scan deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error deleting scan: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to delete scan")
+
+@api_router.post("/settings", response_model=SettingsModel)
+async def save_settings(settings_input: SettingsCreate):
+    try:
+        settings_obj = SettingsModel(**settings_input.model_dump())
+        
+        doc = settings_obj.model_dump()
+        
+        # Upsert settings (replace existing or create new)
+        await db.settings.delete_many({})  # Simple approach: one settings doc
+        await db.settings.insert_one(doc)
+        
+        return settings_obj
+    except Exception as e:
+        logging.error(f"Error saving settings: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to save settings")
+
+@api_router.get("/settings")
+async def get_settings():
+    try:
+        settings = await db.settings.find_one({}, {"_id": 0})
+        if not settings:
+            # Return default settings
+            return {
+                "id": str(uuid.uuid4()),
+                "font_size": "base",
+                "high_contrast": False,
+                "color_blind_mode": None
+            }
+        return settings
+    except Exception as e:
+        logging.error(f"Error getting settings: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve settings")
 
 # Include the router in the main app
 app.include_router(api_router)
