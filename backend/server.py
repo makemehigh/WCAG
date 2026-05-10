@@ -58,11 +58,15 @@ class SettingsModel(BaseModel):
     font_size: str = "base"  # base, lg, xl
     high_contrast: bool = False
     color_blind_mode: Optional[str] = None  # protanopia, deuteranopia, tritanopia, achromatopsia
+    tts_voice: str = "alloy"  # alloy, echo, fable, onyx, nova, shimmer
+    tts_speed: float = 1.0  # 0.25 - 4.0
 
 class SettingsCreate(BaseModel):
     font_size: str = "base"
     high_contrast: bool = False
     color_blind_mode: Optional[str] = None
+    tts_voice: str = "alloy"
+    tts_speed: float = 1.0
 
 # Routes
 @api_router.get("/")
@@ -123,6 +127,15 @@ async def text_to_speech(request: TextToSpeechRequest):
     # Limit text length
     if len(request.text) > 4096:
         raise HTTPException(status_code=400, detail="Text too long (max 4096 characters)")
+    
+    # Validate voice
+    allowed_voices = {"alloy", "echo", "fable", "onyx", "nova", "shimmer"}
+    if request.voice not in allowed_voices:
+        raise HTTPException(status_code=400, detail=f"Invalid voice. Must be one of: {sorted(allowed_voices)}")
+    
+    # Validate speed
+    if not (0.25 <= request.speed <= 4.0):
+        raise HTTPException(status_code=400, detail="Speed must be between 0.25 and 4.0")
     
     try:
         
@@ -198,8 +211,13 @@ async def get_settings():
                 "id": str(uuid.uuid4()),
                 "font_size": "base",
                 "high_contrast": False,
-                "color_blind_mode": None
+                "color_blind_mode": None,
+                "tts_voice": "alloy",
+                "tts_speed": 1.0
             }
+        # Backfill missing TTS fields for older settings docs
+        settings.setdefault("tts_voice", "alloy")
+        settings.setdefault("tts_speed", 1.0)
         return settings
     except Exception as e:
         logging.error(f"Error getting settings: {str(e)}")

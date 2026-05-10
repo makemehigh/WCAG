@@ -10,6 +10,8 @@ export const AccessibilityProvider = ({ children }) => {
   const [fontSize, setFontSize] = useState('base');
   const [highContrast, setHighContrast] = useState(false);
   const [colorBlindMode, setColorBlindMode] = useState(null);
+  const [ttsVoice, setTtsVoice] = useState('alloy');
+  const [ttsSpeed, setTtsSpeed] = useState(1.0);
   const [loading, setLoading] = useState(true);
 
   // Load settings on mount
@@ -29,6 +31,8 @@ export const AccessibilityProvider = ({ children }) => {
       setFontSize(settings.font_size || 'base');
       setHighContrast(settings.high_contrast || false);
       setColorBlindMode(settings.color_blind_mode || null);
+      setTtsVoice(settings.tts_voice || 'alloy');
+      setTtsSpeed(typeof settings.tts_speed === 'number' ? settings.tts_speed : 1.0);
     } catch (error) {
       console.error('Failed to load settings:', error);
     } finally {
@@ -39,9 +43,11 @@ export const AccessibilityProvider = ({ children }) => {
   const saveSettings = async (newSettings) => {
     try {
       await axios.post(`${API}/settings`, {
-        font_size: newSettings.fontSize || fontSize,
+        font_size: newSettings.fontSize !== undefined ? newSettings.fontSize : fontSize,
         high_contrast: newSettings.highContrast !== undefined ? newSettings.highContrast : highContrast,
         color_blind_mode: newSettings.colorBlindMode !== undefined ? newSettings.colorBlindMode : colorBlindMode,
+        tts_voice: newSettings.ttsVoice !== undefined ? newSettings.ttsVoice : ttsVoice,
+        tts_speed: newSettings.ttsSpeed !== undefined ? newSettings.ttsSpeed : ttsSpeed,
       });
     } catch (error) {
       console.error('Failed to save settings:', error);
@@ -85,16 +91,31 @@ export const AccessibilityProvider = ({ children }) => {
     await saveSettings({ colorBlindMode: mode });
   };
 
+  const updateTtsVoice = async (voice) => {
+    setTtsVoice(voice);
+    await saveSettings({ ttsVoice: voice });
+  };
+
+  const updateTtsSpeed = async (speed) => {
+    const clamped = Math.min(4.0, Math.max(0.25, Number(speed) || 1.0));
+    setTtsSpeed(clamped);
+    await saveSettings({ ttsSpeed: clamped });
+  };
+
   return (
     <AccessibilityContext.Provider
       value={{
         fontSize,
         highContrast,
         colorBlindMode,
+        ttsVoice,
+        ttsSpeed,
         loading,
         updateFontSize,
         toggleHighContrast,
         updateColorBlindMode,
+        updateTtsVoice,
+        updateTtsSpeed,
       }}
     >
       {children}

@@ -11,15 +11,15 @@ const ResultsDisplay = ({ scan, onBack }) => {
   const [playing, setPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
   const [audioUrl, setAudioUrl] = useState(null);
-  const { fontSize } = useAccessibility();
+  const { fontSize, ttsVoice, ttsSpeed } = useAccessibility();
 
   const handleTextToSpeech = async () => {
     try {
       setPlaying(true);
       const response = await axios.post(`${API}/text-to-speech`, {
         text: scan.extracted_text,
-        voice: 'alloy',
-        speed: 1.0
+        voice: ttsVoice,
+        speed: ttsSpeed
       }, {
         responseType: 'blob'
       });
