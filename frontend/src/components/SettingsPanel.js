@@ -75,6 +75,7 @@ const SettingsPanel = () => {
               <button
                 key={p.id}
                 onClick={() => handleProfile(p.id)}
+                aria-pressed={active}
                 className={`text-left rounded-2xl p-4 border transition-all duration-150 active:scale-[0.98] ${
                   active
                     ? 'bg-accent/10 border-accent/40'
@@ -129,6 +130,7 @@ const SettingsPanel = () => {
               <button
                 key={s.value}
                 onClick={() => updateFontSize(s.value)}
+                aria-pressed={active}
                 className={`h-10 rounded-xl text-sm font-semibold transition-colors duration-150 ${
                   active
                     ? 'bg-accent text-accent-foreground'
@@ -152,6 +154,7 @@ const SettingsPanel = () => {
               <button
                 key={m.value || 'none'}
                 onClick={() => updateColorBlindMode(m.value)}
+                aria-pressed={active}
                 className={`h-8 px-3.5 rounded-full text-xs font-medium transition-colors duration-150 ${
                   active
                     ? 'bg-accent text-accent-foreground'
@@ -175,6 +178,7 @@ const SettingsPanel = () => {
               <button
                 key={v.value}
                 onClick={() => updateTtsVoice(v.value)}
+                aria-pressed={active}
                 className={`h-10 rounded-xl text-[13px] font-semibold transition-colors duration-150 ${
                   active
                     ? 'bg-accent text-accent-foreground'
@@ -220,6 +224,7 @@ const SettingsPanel = () => {
                 <button
                   key={preset}
                   onClick={() => updateTtsSpeed(preset)}
+                  aria-pressed={active}
                   className={`h-8 rounded-md text-[11px] font-semibold transition-colors duration-150 ${
                     active
                       ? 'bg-accent text-accent-foreground'

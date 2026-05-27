@@ -80,7 +80,7 @@ const HistoryPage = () => {
 function App() {
   return (
     <AccessibilityProvider>
-      <div className="App min-h-screen bg-background text-foreground pb-24">
+      <div className="App min-h-screen bg-background text-foreground pb-28">
         {/* SVG Filters for Color Blindness */}
         <svg className="hidden" aria-hidden="true">
           <defs>
