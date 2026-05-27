@@ -58,15 +58,14 @@ module.exports = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ['Public Sans', 'sans-serif'],
-        heading: ['Manrope', 'sans-serif'],
+        sans: ['Atkinson Hyperlegible', 'system-ui', 'sans-serif'],
+        heading: ['Atkinson Hyperlegible', 'system-ui', 'sans-serif'],
+        dyslexia: ['Lexend', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       boxShadow: {
-        'brutal-sm': '2px 2px 0px 0px rgba(0,0,0,1)',
-        'brutal': '4px 4px 0px 0px rgba(0,0,0,1)',
-        'brutal-lg': '6px 6px 0px 0px rgba(0,0,0,1)',
-        'brutal-xl': '8px 8px 0px 0px rgba(0,0,0,1)',
+        'soft': '0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.25)',
+        'glow': '0 0 0 1px hsl(var(--accent) / 0.25), 0 8px 28px hsl(var(--accent) / 0.18)',
       },
       keyframes: {
         "accordion-down": {

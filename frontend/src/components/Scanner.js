@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Camera, Upload, Scan, Loader2 } from 'lucide-react';
+import { Camera, Upload, Loader2, ScanLine } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'sonner';
 
@@ -8,143 +8,125 @@ const API = `${BACKEND_URL}/api`;
 
 const Scanner = ({ onScanComplete }) => {
   const [scanning, setScanning] = useState(false);
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [previewSrc, setPreviewSrc] = useState(null);
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
 
   const handleFileSelect = (event) => {
     const file = event.target.files[0];
-    if (file) {
-      processImage(file);
-    }
+    if (file) processImage(file);
+    event.target.value = '';
   };
 
   const processImage = async (file) => {
-    try {
-      setScanning(true);
-      
-      // Convert to base64
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const base64String = reader.result.split(',')[1];
-        setSelectedImage(reader.result);
-        
-        try {
-          // Send to backend for OCR
-          const response = await axios.post(`${API}/scan`, {
-            image_base64: base64String,
-            settings: {}
-          });
-          
-          toast.success('Text extracted successfully!');
-          onScanComplete(response.data);
-        } catch (error) {
-          console.error('Scan error:', error);
-          toast.error('Failed to extract text. Please try again.');
-        } finally {
-          setScanning(false);
-          setSelectedImage(null);
-        }
-      };
-      
-      reader.readAsDataURL(file);
-    } catch (error) {
-      console.error('Error processing image:', error);
-      toast.error('Failed to process image');
-      setScanning(false);
-    }
+    setScanning(true);
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const base64String = reader.result.split(',')[1];
+      setPreviewSrc(reader.result);
+      try {
+        const response = await axios.post(`${API}/scan`, {
+          image_base64: base64String,
+          settings: {},
+        });
+        toast.success('Text extracted');
+        onScanComplete(response.data);
+      } catch (err) {
+        console.error('Scan error:', err);
+        toast.error('Could not extract text. Try again.');
+      } finally {
+        setScanning(false);
+        setPreviewSrc(null);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-6" data-testid="scanner-container">
-      {/* Scanner Card */}
-      <div className="bg-white border-2 border-black rounded-2xl p-8 shadow-brutal-lg card-brutal">
-        <div className="text-center space-y-6">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-accent rounded-full border-2 border-black">
-            <Scan className="w-10 h-10" strokeWidth={2.5} />
-          </div>
-          
-          <div>
-            <h2 className="text-3xl font-heading font-extrabold mb-2">Scan Text</h2>
-            <p className="text-lg text-zinc-700">Choose how you want to capture text</p>
-          </div>
+    <div className="space-y-8" data-testid="scanner-container">
+      {/* Title block */}
+      <div className="space-y-1.5">
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" data-testid="scanner-title">
+          Scan text
+        </h2>
+        <p className="text-base text-muted-foreground" data-testid="scanner-subtitle">
+          Point your camera at any printed text — we'll read it for you.
+        </p>
+      </div>
 
-          {selectedImage && (
-            <div className="scanner-container">
-              <img src={selectedImage} alt="Selected" className="camera-preview" />
-              {scanning && (
-                <div className="absolute inset-0 bg-black bg-opacity-50 rounded-xl flex items-center justify-center">
-                  <div className="text-center text-white">
-                    <Loader2 className="w-12 h-12 animate-spin mx-auto mb-2" />
-                    <p className="text-lg font-bold">Extracting text...</p>
-                  </div>
-                </div>
-              )}
+      {/* Focus frame */}
+      <div className="scan-frame" data-testid="scan-frame">
+        <span className="corner-tr" aria-hidden="true" />
+        <span className="corner-bl" aria-hidden="true" />
+
+        {previewSrc ? (
+          <img
+            src={previewSrc}
+            alt="Captured"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-muted-foreground">
+            <ScanLine className="w-10 h-10 text-accent al-pulse" strokeWidth={1.75} aria-hidden="true" />
+            <p className="text-base font-medium" data-testid="scanner-guidance">
+              Point camera at text
+            </p>
+          </div>
+        )}
+
+        {scanning && (
+          <>
+            <span className="scan-sweep" aria-hidden="true" />
+            <div className="absolute inset-0 bg-background/70 flex flex-col items-center justify-center gap-3">
+              <Loader2 className="w-8 h-8 text-accent animate-spin" />
+              <p className="text-sm font-medium text-foreground" data-testid="scanning-status">
+                Reading text…
+              </p>
             </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <button
-              onClick={() => cameraInputRef.current?.click()}
-              disabled={scanning}
-              className="h-16 px-6 rounded-xl text-lg font-bold bg-black text-white border-2 border-black hover:bg-zinc-800 shadow-brutal active:translate-y-1 active:shadow-brutal-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
-              data-testid="camera-capture-btn"
-            >
-              <Camera className="w-6 h-6" strokeWidth={2.5} />
-              Take Photo
-            </button>
-
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={scanning}
-              className="h-16 px-6 rounded-xl text-lg font-bold bg-white text-black border-2 border-black hover:bg-zinc-100 shadow-brutal active:translate-y-1 active:shadow-brutal-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
-              data-testid="upload-file-btn"
-            >
-              <Upload className="w-6 h-6" strokeWidth={2.5} />
-              Upload Image
-            </button>
-          </div>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileSelect}
-            className="hidden"
-            data-testid="file-input"
-          />
-
-          <input
-            ref={cameraInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handleFileSelect}
-            className="hidden"
-            data-testid="camera-input"
-          />
-        </div>
+          </>
+        )}
       </div>
 
-      {/* Info Card */}
-      <div className="bg-accent border-2 border-black rounded-2xl p-6 shadow-brutal">
-        <h3 className="text-xl font-heading font-bold mb-3">How it works</h3>
-        <ul className="space-y-2 text-base">
-          <li className="flex items-start gap-2">
-            <span className="font-bold">1.</span>
-            <span>Capture or upload an image containing text</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="font-bold">2.</span>
-            <span>Our AI extracts all visible text accurately</span>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="font-bold">3.</span>
-            <span>Listen to the text or read with accessibility features</span>
-          </li>
-        </ul>
+      {/* Primary actions */}
+      <div className="grid grid-cols-2 gap-3" role="group" aria-label="Capture options">
+        <button
+          onClick={() => cameraInputRef.current?.click()}
+          disabled={scanning}
+          className="h-14 rounded-xl bg-accent text-accent-foreground font-semibold flex items-center justify-center gap-2 transition-colors duration-150 hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          data-testid="camera-capture-btn"
+        >
+          <Camera className="w-5 h-5" strokeWidth={2.25} />
+          Take photo
+        </button>
+
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          disabled={scanning}
+          className="h-14 rounded-xl bg-card text-foreground font-semibold border border-border flex items-center justify-center gap-2 transition-colors duration-150 hover:bg-popover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          data-testid="upload-file-btn"
+        >
+          <Upload className="w-5 h-5" strokeWidth={2.25} />
+          Upload
+        </button>
       </div>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileSelect}
+        className="hidden"
+        data-testid="file-input"
+      />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={handleFileSelect}
+        className="hidden"
+        data-testid="camera-input"
+      />
     </div>
   );
 };

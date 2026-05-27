@@ -1,0 +1,44 @@
+{
+  "summary": "Full backend + frontend testing of AccessLens redesign (dark cyan theme, profiles, dyslexia mode, /api/simplify, 3-mode results). 20/20 backend pytest cases pass — covering POST /api/simplify (success, empty 400, whitespace-only 400, >8000 chars 400), GET /api/settings dyslexia_mode default+backfill, POST /api/settings persists dyslexia_mode true/false, plus existing TTS validation, scan CRUD and _id exclusion regressions. Frontend: dark theme (#0C0C0E) and cyan accent (#20D6EE / rgb(32,214,238)) verified on primary buttons & focus rings; Scanner screen renders scan-frame, 'Point camera at text' guidance, capture+upload buttons; Settings renders all 4 profiles, profile-lowvision applies high-contrast + text-size-2xl + Check icon and persists after reload; dyslexia-toggle adds font-dyslexia class on <html>; colorblind pills add filter-deuteranopia class; tts-voice-* and tts-speed-preset-1.5 persist 1.50x and nova active after reload; ResultsDisplay shows mode-switcher with mode-read default (aria-selected=true), switching to mode-simplify POSTs /api/simplify and renders simplified-text, switching to mode-listen calls POST /api/text-to-speech with the user's saved voice & speed (verified payload {voice:'nova',speed:1.5}); copy/download/back buttons work; HistoryList renders, item click opens results, delete-scan-{id} removes scan after confirm.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "HistoryList",
+        "issue": "Hydration / a11y violation: each history card is a <button> that contains another <button> for delete (data-testid=delete-scan-*) and a chevron icon button. React logs 'In HTML, <button> cannot be a descendant of <button>'. Fix by converting the outer card to a <div role=\"button\" tabIndex=0 onClick/onKeyDown>, or place the delete button as a sibling outside the card button.",
+        "selector": "[data-testid^=\"history-item-\"] [data-testid^=\"delete-scan-\"]",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Refactor HistoryList card so delete button is not nested inside the outer card <button> (fixes React hydration warning + a11y)."
+  ],
+  "critical_code_review_comments": [
+    "server.py POST /api/settings: still uses delete_many+insert_one (non-atomic) and generates a new uuid id on every save; prefer replace_one(filter={'_singleton':true}, upsert=True) with a fixed id.",
+    "server.py GET /api/settings: backfills tts_voice/tts_speed/dyslexia_mode only in the response; the stored doc remains missing those fields until a POST happens. Acceptable but slightly inconsistent with stated 'backfills older docs'.",
+    "ResultsDisplay.handleSimplify is called twice on the very first switch to mode-simplify: once from handleModeChange and React state may queue it; guarded by simplified/simplifying flag so safe, but consider useEffect on mode change for clarity.",
+    "HistoryList: nested <button> elements break HTML semantics and trigger React hydration error in dev (see frontend_issues).",
+    "ResultsDisplay: scan.timestamp is rendered via new Date(scan.timestamp).toLocaleString() — if backend later returns ISO with Z this is fine, but Mongo ISO format here works; just confirm timezone handling is consistent.",
+    "No loading state shown for ResultsDisplay when initial /api/settings is still resolving (fontSize undefined briefly defaults to 'lg' in code), minor."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py"
+  ],
+  "success_rate": {"backend": "100% (20/20)", "frontend": "100% on tested flows (1 non-blocking a11y warning)"},
+  "test_credentials": "N/A — app has no auth",
+  "seed_data_creation": "Created 1 scan id=54b62722-47df-425c-8bb4-51e2d87b60ae (extracted_text='No text detected.') via POST /api/scan to drive ResultsDisplay tests; deleted at end of UI run. Settings doc set to {tts_voice:nova, tts_speed:1.5, dyslexia_mode varies} to verify persistence + propagation to TTS request body.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend URL: https://wcag-scan.preview.emergentagent.com. Pytest suite at /app/backend/tests/backend_test.py now has 20 cases including TestSimplify (4 cases) and 3 dyslexia_mode cases under TestSettings. Note: POST /api/settings overwrites the singleton settings doc — re-seed defaults at start of any new run. To verify mode-simplify in UI: navigate to /history, click any history-item-{id}, then click [data-testid=\"mode-simplify\"] and wait for [data-testid=\"simplified-text\"]. To verify TTS payload: switch to mode-listen, click play-audio-btn, observe POST /api/text-to-speech body has voice and speed matching saved settings.",
+  "rca of the issue": "Nested-button hydration warning in HistoryList: the outer card is `<button data-testid=history-item-{id}>` wrapping a flex row that also contains `<button data-testid=delete-scan-{id}>` and another navigation chevron `<button>`. HTML spec disallows interactive descendants of <button>, and React's hydration emits the recorded warning. Reproduction: open /history with at least one scan; check console. Mitigation: Convert the outer wrapper to a non-button element (e.g., `<div role=\"button\" tabIndex={0} onKeyDown={…enter/space}>`) so internal buttons remain valid; alternatively split layout so delete is a sibling outside the card button."
+}

@@ -51,6 +51,9 @@ class TextToSpeechRequest(BaseModel):
     voice: str = "alloy"
     speed: float = 1.0
 
+class SimplifyRequest(BaseModel):
+    text: str
+
 class SettingsModel(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
@@ -60,6 +63,7 @@ class SettingsModel(BaseModel):
     color_blind_mode: Optional[str] = None  # protanopia, deuteranopia, tritanopia, achromatopsia
     tts_voice: str = "alloy"  # alloy, echo, fable, onyx, nova, shimmer
     tts_speed: float = 1.0  # 0.25 - 4.0
+    dyslexia_mode: bool = False
 
 class SettingsCreate(BaseModel):
     font_size: str = "base"
@@ -67,6 +71,7 @@ class SettingsCreate(BaseModel):
     color_blind_mode: Optional[str] = None
     tts_voice: str = "alloy"
     tts_speed: float = 1.0
+    dyslexia_mode: bool = False
 
 # Routes
 @api_router.get("/")
@@ -185,6 +190,33 @@ async def delete_scan(scan_id: str):
         logging.error(f"Error deleting scan: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to delete scan")
 
+@api_router.post("/simplify")
+async def simplify_text(request: SimplifyRequest):
+    if not request.text or not request.text.strip():
+        raise HTTPException(status_code=400, detail="Text is required")
+    if len(request.text) > 8000:
+        raise HTTPException(status_code=400, detail="Text too long (max 8000 characters)")
+
+    try:
+        chat = LlmChat(
+            api_key=LLM_API_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message=(
+                "You are a plain-language assistant for users with cognitive or reading difficulties (dyslexia, low literacy). "
+                "Rewrite the given text in simple, clear English. "
+                "Use short sentences (under 15 words). Use common words. Keep ALL essential information "
+                "(numbers, dosages, warnings, instructions, dates, names). "
+                "Use bullet points when there is a list. Do not add commentary — return ONLY the rewritten text."
+            ),
+        )
+        chat.with_model("openai", "gpt-5.2")
+        user_message = UserMessage(text=request.text)
+        simplified = await chat.send_message(user_message)
+        return {"simplified_text": simplified.strip() if isinstance(simplified, str) else str(simplified)}
+    except Exception as e:
+        logging.error(f"Error simplifying text: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to simplify text")
+
 @api_router.post("/settings", response_model=SettingsModel)
 async def save_settings(settings_input: SettingsCreate):
     try:
@@ -213,11 +245,13 @@ async def get_settings():
                 "high_contrast": False,
                 "color_blind_mode": None,
                 "tts_voice": "alloy",
-                "tts_speed": 1.0
+                "tts_speed": 1.0,
+                "dyslexia_mode": False
             }
-        # Backfill missing TTS fields for older settings docs
+        # Backfill missing fields for older settings docs
         settings.setdefault("tts_voice", "alloy")
         settings.setdefault("tts_speed", 1.0)
+        settings.setdefault("dyslexia_mode", False)
         return settings
     except Exception as e:
         logging.error(f"Error getting settings: {str(e)}")

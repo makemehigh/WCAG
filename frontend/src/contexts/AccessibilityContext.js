@@ -6,100 +6,158 @@ const AccessibilityContext = createContext();
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+const PROFILES = {
+  blind: {
+    fontSize: 'xl',
+    highContrast: false,
+    colorBlindMode: null,
+    ttsVoice: 'onyx',
+    ttsSpeed: 1.25,
+    dyslexiaMode: false,
+  },
+  lowvision: {
+    fontSize: '2xl',
+    highContrast: true,
+    colorBlindMode: null,
+    ttsVoice: 'alloy',
+    ttsSpeed: 1.0,
+    dyslexiaMode: false,
+  },
+  dyslexia: {
+    fontSize: 'lg',
+    highContrast: false,
+    colorBlindMode: null,
+    ttsVoice: 'fable',
+    ttsSpeed: 0.9,
+    dyslexiaMode: true,
+  },
+  colorblind: {
+    fontSize: 'base',
+    highContrast: false,
+    colorBlindMode: 'deuteranopia',
+    ttsVoice: 'alloy',
+    ttsSpeed: 1.0,
+    dyslexiaMode: false,
+  },
+};
+
 export const AccessibilityProvider = ({ children }) => {
   const [fontSize, setFontSize] = useState('base');
   const [highContrast, setHighContrast] = useState(false);
   const [colorBlindMode, setColorBlindMode] = useState(null);
   const [ttsVoice, setTtsVoice] = useState('alloy');
   const [ttsSpeed, setTtsSpeed] = useState(1.0);
+  const [dyslexiaMode, setDyslexiaMode] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Load settings on mount
   useEffect(() => {
     loadSettings();
   }, []);
 
-  // Apply settings to document
   useEffect(() => {
     applySettings();
-  }, [fontSize, highContrast, colorBlindMode]);
+  }, [fontSize, highContrast, colorBlindMode, dyslexiaMode]);
 
   const loadSettings = async () => {
     try {
-      const response = await axios.get(`${API}/settings`);
-      const settings = response.data;
-      setFontSize(settings.font_size || 'base');
-      setHighContrast(settings.high_contrast || false);
-      setColorBlindMode(settings.color_blind_mode || null);
-      setTtsVoice(settings.tts_voice || 'alloy');
-      setTtsSpeed(typeof settings.tts_speed === 'number' ? settings.tts_speed : 1.0);
-    } catch (error) {
-      console.error('Failed to load settings:', error);
+      const { data: s } = await axios.get(`${API}/settings`);
+      setFontSize(s.font_size || 'base');
+      setHighContrast(!!s.high_contrast);
+      setColorBlindMode(s.color_blind_mode || null);
+      setTtsVoice(s.tts_voice || 'alloy');
+      setTtsSpeed(typeof s.tts_speed === 'number' ? s.tts_speed : 1.0);
+      setDyslexiaMode(!!s.dyslexia_mode);
+    } catch (err) {
+      console.error('Failed to load settings:', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const saveSettings = async (newSettings) => {
+  const persist = async (partial) => {
     try {
       await axios.post(`${API}/settings`, {
-        font_size: newSettings.fontSize !== undefined ? newSettings.fontSize : fontSize,
-        high_contrast: newSettings.highContrast !== undefined ? newSettings.highContrast : highContrast,
-        color_blind_mode: newSettings.colorBlindMode !== undefined ? newSettings.colorBlindMode : colorBlindMode,
-        tts_voice: newSettings.ttsVoice !== undefined ? newSettings.ttsVoice : ttsVoice,
-        tts_speed: newSettings.ttsSpeed !== undefined ? newSettings.ttsSpeed : ttsSpeed,
+        font_size: partial.fontSize ?? fontSize,
+        high_contrast: partial.highContrast ?? highContrast,
+        color_blind_mode: partial.colorBlindMode !== undefined ? partial.colorBlindMode : colorBlindMode,
+        tts_voice: partial.ttsVoice ?? ttsVoice,
+        tts_speed: partial.ttsSpeed ?? ttsSpeed,
+        dyslexia_mode: partial.dyslexiaMode ?? dyslexiaMode,
       });
-    } catch (error) {
-      console.error('Failed to save settings:', error);
+    } catch (err) {
+      console.error('Failed to save settings:', err);
     }
   };
 
   const applySettings = () => {
     const root = document.documentElement;
-    
-    // Apply font size
     root.classList.remove('text-size-base', 'text-size-lg', 'text-size-xl', 'text-size-2xl');
     root.classList.add(`text-size-${fontSize}`);
 
-    // Apply high contrast
-    if (highContrast) {
-      root.classList.add('high-contrast');
-    } else {
-      root.classList.remove('high-contrast');
-    }
+    root.classList.toggle('high-contrast', highContrast);
+    root.classList.toggle('font-dyslexia', dyslexiaMode);
 
-    // Apply color blind mode
     root.classList.remove('filter-protanopia', 'filter-deuteranopia', 'filter-tritanopia', 'filter-achromatopsia');
-    if (colorBlindMode) {
-      root.classList.add(`filter-${colorBlindMode}`);
-    }
+    if (colorBlindMode) root.classList.add(`filter-${colorBlindMode}`);
   };
 
   const updateFontSize = async (size) => {
     setFontSize(size);
-    await saveSettings({ fontSize: size });
+    await persist({ fontSize: size });
   };
 
   const toggleHighContrast = async () => {
-    const newValue = !highContrast;
-    setHighContrast(newValue);
-    await saveSettings({ highContrast: newValue });
+    const next = !highContrast;
+    setHighContrast(next);
+    await persist({ highContrast: next });
   };
 
   const updateColorBlindMode = async (mode) => {
     setColorBlindMode(mode);
-    await saveSettings({ colorBlindMode: mode });
+    await persist({ colorBlindMode: mode });
   };
 
   const updateTtsVoice = async (voice) => {
     setTtsVoice(voice);
-    await saveSettings({ ttsVoice: voice });
+    await persist({ ttsVoice: voice });
   };
 
   const updateTtsSpeed = async (speed) => {
     const clamped = Math.min(4.0, Math.max(0.25, Number(speed) || 1.0));
     setTtsSpeed(clamped);
-    await saveSettings({ ttsSpeed: clamped });
+    await persist({ ttsSpeed: clamped });
+  };
+
+  const toggleDyslexiaMode = async () => {
+    const next = !dyslexiaMode;
+    setDyslexiaMode(next);
+    await persist({ dyslexiaMode: next });
+  };
+
+  const applyProfile = async (name) => {
+    const preset = PROFILES[name];
+    if (!preset) return;
+    setFontSize(preset.fontSize);
+    setHighContrast(preset.highContrast);
+    setColorBlindMode(preset.colorBlindMode);
+    setTtsVoice(preset.ttsVoice);
+    setTtsSpeed(preset.ttsSpeed);
+    setDyslexiaMode(preset.dyslexiaMode);
+    await persist(preset);
+  };
+
+  // Detect which profile (if any) matches the current state
+  const matchesProfile = (name) => {
+    const p = PROFILES[name];
+    if (!p) return false;
+    return (
+      p.fontSize === fontSize &&
+      p.highContrast === highContrast &&
+      p.colorBlindMode === colorBlindMode &&
+      p.ttsVoice === ttsVoice &&
+      Math.abs(p.ttsSpeed - ttsSpeed) < 0.01 &&
+      p.dyslexiaMode === dyslexiaMode
+    );
   };
 
   return (
@@ -110,12 +168,16 @@ export const AccessibilityProvider = ({ children }) => {
         colorBlindMode,
         ttsVoice,
         ttsSpeed,
+        dyslexiaMode,
         loading,
         updateFontSize,
         toggleHighContrast,
         updateColorBlindMode,
         updateTtsVoice,
         updateTtsSpeed,
+        toggleDyslexiaMode,
+        applyProfile,
+        matchesProfile,
       }}
     >
       {children}
@@ -124,9 +186,7 @@ export const AccessibilityProvider = ({ children }) => {
 };
 
 export const useAccessibility = () => {
-  const context = useContext(AccessibilityContext);
-  if (!context) {
-    throw new Error('useAccessibility must be used within AccessibilityProvider');
-  }
-  return context;
+  const ctx = useContext(AccessibilityContext);
+  if (!ctx) throw new Error('useAccessibility must be used within AccessibilityProvider');
+  return ctx;
 };

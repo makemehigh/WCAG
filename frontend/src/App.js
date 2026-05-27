@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import '@/App.css';
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { Home, Settings, History, ScanLine } from 'lucide-react';
+import { Settings, History, ScanLine } from 'lucide-react';
 import { Toaster } from 'sonner';
 import { AccessibilityProvider } from './contexts/AccessibilityContext';
 import Scanner from './components/Scanner';
@@ -11,7 +11,6 @@ import HistoryList from './components/HistoryList';
 
 const Navigation = () => {
   const location = useLocation();
-  
   const navItems = [
     { path: '/', label: 'Scan', icon: ScanLine },
     { path: '/history', label: 'History', icon: History },
@@ -19,9 +18,12 @@ const Navigation = () => {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-black z-50" data-testid="bottom-navigation">
+    <nav
+      className="fixed bottom-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-t border-border"
+      data-testid="bottom-navigation"
+    >
       <div className="max-w-2xl mx-auto px-4">
-        <div className="grid grid-cols-3 gap-2 py-3">
+        <div className="grid grid-cols-3 gap-1 py-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -29,15 +31,16 @@ const Navigation = () => {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`h-14 rounded-lg font-bold border-2 border-black flex flex-col items-center justify-center gap-1 ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`group h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 ${
                   isActive
-                    ? 'bg-black text-white'
-                    : 'bg-white text-black hover:bg-zinc-100'
+                    ? 'text-accent'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
                 data-testid={`nav-${item.label.toLowerCase()}`}
               >
-                <Icon className="w-5 h-5" strokeWidth={2.5} />
-                <span className="text-xs">{item.label}</span>
+                <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 2} />
+                <span className="text-xs font-medium">{item.label}</span>
               </Link>
             );
           })}
@@ -50,22 +53,10 @@ const Navigation = () => {
 const HomePage = () => {
   const [currentScan, setCurrentScan] = useState(null);
 
-  const handleScanComplete = (scan) => {
-    setCurrentScan(scan);
-  };
-
-  const handleBack = () => {
-    setCurrentScan(null);
-  };
-
-  return (
-    <div>
-      {currentScan ? (
-        <ResultsDisplay scan={currentScan} onBack={handleBack} />
-      ) : (
-        <Scanner onScanComplete={handleScanComplete} />
-      )}
-    </div>
+  return currentScan ? (
+    <ResultsDisplay scan={currentScan} onBack={() => setCurrentScan(null)} />
+  ) : (
+    <Scanner onScanComplete={setCurrentScan} />
   );
 };
 
@@ -75,53 +66,52 @@ const HistoryPage = () => {
   if (selectedScan) {
     return <ResultsDisplay scan={selectedScan} onBack={() => setSelectedScan(null)} />;
   }
-
   return <HistoryList onSelectScan={setSelectedScan} />;
 };
 
 function App() {
   return (
     <AccessibilityProvider>
-      <div className="App min-h-screen bg-background pb-24">
+      <div className="App min-h-screen bg-background text-foreground pb-24">
         {/* SVG Filters for Color Blindness */}
-        <svg className="hidden">
+        <svg className="hidden" aria-hidden="true">
           <defs>
             <filter id="protanopia-filter">
-              <feColorMatrix type="matrix" values="0.567, 0.433, 0,     0, 0
-                                                    0.558, 0.442, 0,     0, 0
-                                                    0,     0.242, 0.758, 0, 0
-                                                    0,     0,     0,     1, 0" />
+              <feColorMatrix type="matrix" values="0.567 0.433 0 0 0
+                                                    0.558 0.442 0 0 0
+                                                    0     0.242 0.758 0 0
+                                                    0     0     0 1 0" />
             </filter>
             <filter id="deuteranopia-filter">
-              <feColorMatrix type="matrix" values="0.625, 0.375, 0,   0, 0
-                                                    0.7,   0.3,   0,   0, 0
-                                                    0,     0.3,   0.7, 0, 0
-                                                    0,     0,     0,   1, 0" />
+              <feColorMatrix type="matrix" values="0.625 0.375 0 0 0
+                                                    0.7   0.3   0 0 0
+                                                    0     0.3   0.7 0 0
+                                                    0     0     0 1 0" />
             </filter>
             <filter id="tritanopia-filter">
-              <feColorMatrix type="matrix" values="0.95, 0.05,  0,     0, 0
-                                                    0,    0.433, 0.567, 0, 0
-                                                    0,    0.475, 0.525, 0, 0
-                                                    0,    0,     0,     1, 0" />
+              <feColorMatrix type="matrix" values="0.95 0.05  0     0 0
+                                                    0    0.433 0.567 0 0
+                                                    0    0.475 0.525 0 0
+                                                    0    0     0     1 0" />
             </filter>
           </defs>
         </svg>
 
         <BrowserRouter>
-          {/* Header */}
-          <header className="bg-white border-b-2 border-black py-6 px-4 sticky top-0 z-40">
-            <div className="max-w-7xl mx-auto">
-              <div className="flex items-center justify-center gap-3">
-                <div className="w-12 h-12 bg-accent rounded-lg border-2 border-black flex items-center justify-center">
-                  <ScanLine className="w-7 h-7" strokeWidth={2.5} />
-                </div>
-                <h1 className="text-3xl font-heading font-extrabold tracking-tight">AccessLens</h1>
+          {/* Header — minimal, no chunky borders */}
+          <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border">
+            <div className="max-w-2xl mx-auto px-5 py-4 flex items-center gap-2.5">
+              <div
+                className="w-8 h-8 rounded-lg bg-accent/15 text-accent flex items-center justify-center"
+                aria-hidden="true"
+              >
+                <ScanLine className="w-5 h-5" strokeWidth={2.25} />
               </div>
+              <h1 className="text-base font-bold tracking-tight">AccessLens</h1>
             </div>
           </header>
 
-          {/* Main Content */}
-          <main className="max-w-7xl mx-auto px-4 py-8">
+          <main className="max-w-2xl mx-auto px-5 py-8 fade-in">
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/history" element={<HistoryPage />} />
@@ -129,21 +119,19 @@ function App() {
             </Routes>
           </main>
 
-          {/* Bottom Navigation */}
           <Navigation />
         </BrowserRouter>
 
-        {/* Toast Notifications */}
-        <Toaster 
-          position="top-center" 
+        <Toaster
+          position="top-center"
+          theme="dark"
           toastOptions={{
             style: {
-              background: 'white',
-              color: 'black',
-              border: '2px solid black',
-              borderRadius: '1rem',
-              boxShadow: '4px 4px 0px 0px rgba(0,0,0,1)',
-              fontWeight: '600',
+              background: 'hsl(240 4% 10%)',
+              color: 'hsl(0 0% 98%)',
+              border: '1px solid hsl(240 4% 18%)',
+              borderRadius: '12px',
+              fontWeight: '500',
             },
           }}
         />

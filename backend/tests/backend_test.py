@@ -87,6 +87,82 @@ class TestSettings:
         body = r.json()
         assert body["tts_voice"] == "alloy"
         assert float(body["tts_speed"]) == 1.0
+        # dyslexia_mode should default to False
+        assert body.get("dyslexia_mode") is False
+
+    def test_get_settings_includes_dyslexia_mode_default(self, client):
+        # Reset to minimal payload to remove any prior persisted dyslexia_mode override
+        client.post(f"{API}/settings", json={"font_size": "base"})
+        r = client.get(f"{API}/settings")
+        assert r.status_code == 200
+        data = r.json()
+        assert "dyslexia_mode" in data, "GET /api/settings must include dyslexia_mode (backfill)"
+        assert data["dyslexia_mode"] is False
+
+    def test_post_settings_persists_dyslexia_mode_true(self, client):
+        payload = {
+            "font_size": "lg",
+            "high_contrast": False,
+            "color_blind_mode": None,
+            "tts_voice": "fable",
+            "tts_speed": 0.9,
+            "dyslexia_mode": True,
+        }
+        r = client.post(f"{API}/settings", json=payload)
+        assert r.status_code == 200
+        body = r.json()
+        assert body["dyslexia_mode"] is True
+        assert body["tts_voice"] == "fable"
+
+        g = client.get(f"{API}/settings")
+        assert g.status_code == 200
+        gb = g.json()
+        assert gb["dyslexia_mode"] is True
+        assert gb["tts_voice"] == "fable"
+        assert float(gb["tts_speed"]) == 0.9
+
+    def test_post_settings_persists_dyslexia_mode_false(self, client):
+        payload = {
+            "font_size": "base",
+            "dyslexia_mode": False,
+        }
+        r = client.post(f"{API}/settings", json=payload)
+        assert r.status_code == 200
+        assert r.json()["dyslexia_mode"] is False
+        g = client.get(f"{API}/settings")
+        assert g.json()["dyslexia_mode"] is False
+
+
+# ---------------- Simplify ----------------
+class TestSimplify:
+    def test_simplify_empty_text_400(self, client):
+        r = client.post(f"{API}/simplify", json={"text": ""})
+        assert r.status_code == 400
+        assert "Text is required" in r.json().get("detail", "")
+
+    def test_simplify_whitespace_only_400(self, client):
+        r = client.post(f"{API}/simplify", json={"text": "   \n\t  "})
+        assert r.status_code == 400
+
+    def test_simplify_too_long_400(self, client):
+        long_text = "a" * 8001
+        r = client.post(f"{API}/simplify", json={"text": long_text})
+        assert r.status_code == 400
+        assert "too long" in r.json().get("detail", "").lower()
+
+    def test_simplify_returns_simplified_text(self, client):
+        text = (
+            "Notwithstanding the aforementioned terms, the patient is required "
+            "to administer 200 milligrams of the prescribed medication twice daily, "
+            "preferably subsequent to the consumption of food, in order to mitigate "
+            "potential gastrointestinal discomfort."
+        )
+        r = client.post(f"{API}/simplify", json={"text": text}, timeout=60)
+        assert r.status_code == 200, f"Unexpected: {r.status_code} {r.text[:300]}"
+        body = r.json()
+        assert "simplified_text" in body
+        assert isinstance(body["simplified_text"], str)
+        assert len(body["simplified_text"].strip()) > 0
 
 
 # ---------------- TTS validation ----------------

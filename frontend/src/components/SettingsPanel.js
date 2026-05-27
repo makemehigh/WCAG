@@ -1,244 +1,202 @@
 import React from 'react';
-import { Type, Contrast, Eye, Check, Mic, Gauge } from 'lucide-react';
+import { Headphones, Eye, BookOpen, Palette, Check } from 'lucide-react';
 import { useAccessibility } from '../contexts/AccessibilityContext';
 import { toast } from 'sonner';
 
+const PROFILES = [
+  { id: 'blind',      label: 'Blind',       desc: 'Audio first',        icon: Headphones },
+  { id: 'lowvision',  label: 'Low vision',  desc: 'High contrast, XL',  icon: Eye },
+  { id: 'dyslexia',   label: 'Dyslexia',    desc: 'Lexend, spacing',    icon: BookOpen },
+  { id: 'colorblind', label: 'Colorblind',  desc: 'Adjusted visuals',   icon: Palette },
+];
+
+const FONT_SIZES = [
+  { value: 'base', label: 'S' },
+  { value: 'lg',   label: 'M' },
+  { value: 'xl',   label: 'L' },
+  { value: '2xl',  label: 'XL' },
+];
+
+const VOICES = [
+  { value: 'alloy',   label: 'Alloy' },
+  { value: 'echo',    label: 'Echo' },
+  { value: 'fable',   label: 'Fable' },
+  { value: 'onyx',    label: 'Onyx' },
+  { value: 'nova',    label: 'Nova' },
+  { value: 'shimmer', label: 'Shimmer' },
+];
+
+const COLORBLIND_MODES = [
+  { value: null,           label: 'Off' },
+  { value: 'protanopia',   label: 'Protanopia' },
+  { value: 'deuteranopia', label: 'Deuteranopia' },
+  { value: 'tritanopia',   label: 'Tritanopia' },
+  { value: 'achromatopsia',label: 'Achromatopsia' },
+];
+
+const Section = ({ title, children, testId }) => (
+  <section className="space-y-3" data-testid={testId}>
+    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
+    {children}
+  </section>
+);
+
 const SettingsPanel = () => {
   const {
-    fontSize,
-    highContrast,
-    colorBlindMode,
-    ttsVoice,
-    ttsSpeed,
-    updateFontSize,
-    toggleHighContrast,
-    updateColorBlindMode,
-    updateTtsVoice,
-    updateTtsSpeed,
+    fontSize, highContrast, colorBlindMode, ttsVoice, ttsSpeed, dyslexiaMode,
+    updateFontSize, toggleHighContrast, updateColorBlindMode,
+    updateTtsVoice, updateTtsSpeed, toggleDyslexiaMode,
+    applyProfile, matchesProfile,
   } = useAccessibility();
 
-  const fontSizes = [
-    { value: 'base', label: 'Normal', size: '16px' },
-    { value: 'lg', label: 'Large', size: '20px' },
-    { value: 'xl', label: 'Extra Large', size: '24px' },
-    { value: '2xl', label: 'XXL', size: '30px' },
-  ];
-
-  const colorBlindModes = [
-    { value: null, label: 'None', description: 'Normal vision' },
-    { value: 'protanopia', label: 'Protanopia', description: 'Red-blind' },
-    { value: 'deuteranopia', label: 'Deuteranopia', description: 'Green-blind' },
-    { value: 'tritanopia', label: 'Tritanopia', description: 'Blue-blind' },
-    { value: 'achromatopsia', label: 'Achromatopsia', description: 'Total color blind' },
-  ];
-
-  const ttsVoices = [
-    { value: 'alloy', label: 'Alloy', description: 'Balanced, neutral' },
-    { value: 'echo', label: 'Echo', description: 'Warm, conversational' },
-    { value: 'fable', label: 'Fable', description: 'Expressive, storyteller' },
-    { value: 'onyx', label: 'Onyx', description: 'Deep, authoritative' },
-    { value: 'nova', label: 'Nova', description: 'Bright, friendly' },
-    { value: 'shimmer', label: 'Shimmer', description: 'Soft, soothing' },
-  ];
-
-  const handleFontSizeChange = async (size) => {
-    await updateFontSize(size);
-    toast.success(`Font size changed to ${fontSizes.find(f => f.value === size)?.label}`);
-  };
-
-  const handleHighContrastToggle = async () => {
-    await toggleHighContrast();
-    toast.success(`High contrast ${!highContrast ? 'enabled' : 'disabled'}`);
-  };
-
-  const handleColorBlindModeChange = async (mode) => {
-    await updateColorBlindMode(mode);
-    toast.success(`Color blind mode: ${colorBlindModes.find(m => m.value === mode)?.label}`);
-  };
-
-  const handleVoiceChange = async (voice) => {
-    await updateTtsVoice(voice);
-    toast.success(`Voice changed to ${ttsVoices.find(v => v.value === voice)?.label}`);
-  };
-
-  const handleSpeedChange = async (speed) => {
-    await updateTtsSpeed(speed);
+  const handleProfile = async (id) => {
+    await applyProfile(id);
+    const label = PROFILES.find((p) => p.id === id)?.label;
+    toast.success(`${label} profile applied`);
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto space-y-6" data-testid="settings-panel">
-      {/* Header */}
-      <div className="text-center space-y-2">
-        <h1 className="text-4xl md:text-5xl font-heading font-extrabold tracking-tight">Settings</h1>
-        <p className="text-lg text-zinc-700">Customize your accessibility preferences</p>
+    <div className="space-y-8" data-testid="settings-panel">
+      {/* Title */}
+      <div className="space-y-1.5">
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Accessibility</h2>
+        <p className="text-base text-muted-foreground">Tune the app to your needs.</p>
       </div>
 
-      {/* Font Size Settings */}
-      <div className="bg-white border-2 border-black rounded-2xl p-8 shadow-brutal-lg" data-testid="font-size-settings">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-accent rounded-lg border-2 border-black flex items-center justify-center">
-            <Type className="w-6 h-6" strokeWidth={2.5} />
-          </div>
-          <div>
-            <h2 className="text-2xl font-heading font-bold">Font Size</h2>
-            <p className="text-base text-zinc-600">Adjust text size for better readability</p>
-          </div>
+      {/* Profiles — one-tap presets */}
+      <Section title="Quick profiles" testId="profile-section">
+        <div className="grid grid-cols-2 gap-2.5">
+          {PROFILES.map((p) => {
+            const Icon = p.icon;
+            const active = matchesProfile(p.id);
+            return (
+              <button
+                key={p.id}
+                onClick={() => handleProfile(p.id)}
+                className={`group text-left rounded-xl p-4 border transition-colors duration-150 ${
+                  active
+                    ? 'bg-accent/15 border-accent text-foreground'
+                    : 'bg-card border-border hover:bg-popover'
+                }`}
+                data-testid={`profile-${p.id}`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                    active ? 'bg-accent text-accent-foreground' : 'bg-popover text-foreground'
+                  }`}>
+                    <Icon className="w-4 h-4" strokeWidth={2.25} />
+                  </div>
+                  {active && <Check className="w-4 h-4 text-accent" strokeWidth={3} />}
+                </div>
+                <p className="mt-3 text-sm font-semibold">{p.label}</p>
+                <p className="text-xs text-muted-foreground">{p.desc}</p>
+              </button>
+            );
+          })}
         </div>
+      </Section>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {fontSizes.map((size) => (
-            <button
-              key={size.value}
-              onClick={() => handleFontSizeChange(size.value)}
-              className={`h-20 px-4 rounded-xl text-base font-bold border-2 border-black shadow-brutal active:translate-y-1 active:shadow-brutal-sm ${
-                fontSize === size.value
-                  ? 'bg-black text-white'
-                  : 'bg-white text-black hover:bg-zinc-100'
-              }`}
-              data-testid={`font-size-${size.value}`}
-            >
-              <div className="flex flex-col items-center gap-1">
-                <span>{size.label}</span>
-                <span className="text-xs opacity-70">{size.size}</span>
-              </div>
-            </button>
-          ))}
+      {/* Text size */}
+      <Section title="Text size" testId="font-size-settings">
+        <div className="grid grid-cols-4 gap-2">
+          {FONT_SIZES.map((s) => {
+            const active = fontSize === s.value;
+            return (
+              <button
+                key={s.value}
+                onClick={() => updateFontSize(s.value)}
+                className={`h-12 rounded-lg text-sm font-semibold transition-colors duration-150 ${
+                  active
+                    ? 'bg-accent text-accent-foreground'
+                    : 'bg-card border border-border text-foreground hover:bg-popover'
+                }`}
+                data-testid={`font-size-${s.value}`}
+              >
+                {s.label}
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </Section>
 
-      {/* High Contrast Settings */}
-      <div className="bg-white border-2 border-black rounded-2xl p-8 shadow-brutal-lg" data-testid="contrast-settings">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-accent rounded-lg border-2 border-black flex items-center justify-center">
-              <Contrast className="w-6 h-6" strokeWidth={2.5} />
-            </div>
-            <div>
-              <h2 className="text-2xl font-heading font-bold">High Contrast Mode</h2>
-              <p className="text-base text-zinc-600">Increase contrast for better visibility</p>
-            </div>
-          </div>
-
-          <button
-            onClick={handleHighContrastToggle}
-            className={`w-16 h-16 rounded-xl border-2 border-black shadow-brutal active:translate-y-1 active:shadow-brutal-sm ${
-              highContrast
-                ? 'bg-black text-white'
-                : 'bg-white text-black hover:bg-zinc-100'
-            }`}
-            data-testid="high-contrast-toggle"
-          >
-            {highContrast && <Check className="w-8 h-8 mx-auto" strokeWidth={3} />}
-          </button>
+      {/* Toggles row */}
+      <Section title="Display" testId="display-settings">
+        <div className="space-y-2">
+          <ToggleRow
+            label="High contrast"
+            description="Pure black background, white text"
+            value={highContrast}
+            onChange={toggleHighContrast}
+            testId="high-contrast-toggle"
+          />
+          <ToggleRow
+            label="Dyslexia-friendly font"
+            description="Lexend with extra letter spacing"
+            value={dyslexiaMode}
+            onChange={toggleDyslexiaMode}
+            testId="dyslexia-toggle"
+          />
         </div>
-      </div>
+      </Section>
 
-      {/* Color Blind Mode Settings */}
-      <div className="bg-white border-2 border-black rounded-2xl p-8 shadow-brutal-lg" data-testid="colorblind-settings">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-accent rounded-lg border-2 border-black flex items-center justify-center">
-            <Eye className="w-6 h-6" strokeWidth={2.5} />
-          </div>
-          <div>
-            <h2 className="text-2xl font-heading font-bold">Color Blind Mode</h2>
-            <p className="text-base text-zinc-600">Adjust colors for different types of color blindness</p>
-          </div>
+      {/* Color blind mode */}
+      <Section title="Color blindness" testId="colorblind-settings">
+        <div className="flex flex-wrap gap-2">
+          {COLORBLIND_MODES.map((m) => {
+            const active = colorBlindMode === m.value;
+            return (
+              <button
+                key={m.value || 'none'}
+                onClick={() => updateColorBlindMode(m.value)}
+                className={`h-9 px-3.5 rounded-full text-sm font-medium transition-colors duration-150 ${
+                  active
+                    ? 'bg-accent text-accent-foreground'
+                    : 'bg-card border border-border text-foreground hover:bg-popover'
+                }`}
+                data-testid={`colorblind-mode-${m.value || 'none'}`}
+              >
+                {m.label}
+              </button>
+            );
+          })}
         </div>
+      </Section>
 
+      {/* Voice */}
+      <Section title="Reading voice" testId="tts-voice-settings">
+        <div className="grid grid-cols-3 gap-2">
+          {VOICES.map((v) => {
+            const active = ttsVoice === v.value;
+            return (
+              <button
+                key={v.value}
+                onClick={() => updateTtsVoice(v.value)}
+                className={`h-11 rounded-lg text-sm font-semibold transition-colors duration-150 ${
+                  active
+                    ? 'bg-accent text-accent-foreground'
+                    : 'bg-card border border-border text-foreground hover:bg-popover'
+                }`}
+                data-testid={`tts-voice-${v.value}`}
+              >
+                {v.label}
+              </button>
+            );
+          })}
+        </div>
+      </Section>
+
+      {/* Speed */}
+      <Section title="Reading speed" testId="tts-speed-settings">
         <div className="space-y-3">
-          {colorBlindModes.map((mode) => (
-            <button
-              key={mode.value || 'none'}
-              onClick={() => handleColorBlindModeChange(mode.value)}
-              className={`w-full p-4 rounded-xl text-left border-2 border-black shadow-brutal-sm active:translate-y-1 active:shadow-none ${
-                colorBlindMode === mode.value
-                  ? 'bg-black text-white'
-                  : 'bg-white text-black hover:bg-zinc-100'
-              }`}
-              data-testid={`colorblind-mode-${mode.value || 'none'}`}
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-lg font-bold">{mode.label}</div>
-                  <div className={`text-sm ${
-                    colorBlindMode === mode.value ? 'text-zinc-300' : 'text-zinc-600'
-                  }`}>
-                    {mode.description}
-                  </div>
-                </div>
-                {colorBlindMode === mode.value && (
-                  <Check className="w-6 h-6" strokeWidth={3} />
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* TTS Voice Settings */}
-      <div className="bg-white border-2 border-black rounded-2xl p-8 shadow-brutal-lg" data-testid="tts-voice-settings">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-accent rounded-lg border-2 border-black flex items-center justify-center">
-            <Mic className="w-6 h-6" strokeWidth={2.5} />
-          </div>
-          <div>
-            <h2 className="text-2xl font-heading font-bold">Reading Voice</h2>
-            <p className="text-base text-zinc-600">Pick a voice for spoken text</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {ttsVoices.map((voice) => (
-            <button
-              key={voice.value}
-              onClick={() => handleVoiceChange(voice.value)}
-              className={`p-4 rounded-xl text-left border-2 border-black shadow-brutal-sm active:translate-y-1 active:shadow-none ${
-                ttsVoice === voice.value
-                  ? 'bg-black text-white'
-                  : 'bg-white text-black hover:bg-zinc-100'
-              }`}
-              data-testid={`tts-voice-${voice.value}`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-lg font-bold">{voice.label}</div>
-                  <div className={`text-xs ${
-                    ttsVoice === voice.value ? 'text-zinc-300' : 'text-zinc-600'
-                  }`}>
-                    {voice.description}
-                  </div>
-                </div>
-                {ttsVoice === voice.value && (
-                  <Check className="w-5 h-5 flex-shrink-0" strokeWidth={3} />
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* TTS Speed Settings */}
-      <div className="bg-white border-2 border-black rounded-2xl p-8 shadow-brutal-lg" data-testid="tts-speed-settings">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-accent rounded-lg border-2 border-black flex items-center justify-center">
-            <Gauge className="w-6 h-6" strokeWidth={2.5} />
-          </div>
-          <div>
-            <h2 className="text-2xl font-heading font-bold">Reading Speed</h2>
-            <p className="text-base text-zinc-600">Adjust how fast text is spoken</p>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-base font-bold">Slow</span>
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">Slow</span>
             <span
-              className="px-4 py-2 bg-black text-white rounded-lg border-2 border-black font-bold text-lg"
+              className="px-2.5 py-1 rounded-md bg-accent/15 text-accent font-semibold"
               data-testid="tts-speed-value"
             >
               {ttsSpeed.toFixed(2)}x
             </span>
-            <span className="text-base font-bold">Fast</span>
+            <span className="text-muted-foreground">Fast</span>
           </div>
           <input
             type="range"
@@ -246,31 +204,61 @@ const SettingsPanel = () => {
             max="2.0"
             step="0.05"
             value={ttsSpeed}
-            onChange={(e) => handleSpeedChange(parseFloat(e.target.value))}
-            className="w-full h-3 rounded-lg appearance-none cursor-pointer bg-zinc-200 accent-black border-2 border-black"
+            onChange={(e) => updateTtsSpeed(parseFloat(e.target.value))}
+            className="w-full accent-accent"
             data-testid="tts-speed-slider"
             aria-label="Reading speed"
           />
-          <div className="grid grid-cols-5 gap-2">
-            {[0.75, 1.0, 1.25, 1.5, 2.0].map((preset) => (
-              <button
-                key={preset}
-                onClick={() => handleSpeedChange(preset)}
-                className={`h-12 rounded-lg font-bold border-2 border-black text-sm ${
-                  Math.abs(ttsSpeed - preset) < 0.01
-                    ? 'bg-black text-white'
-                    : 'bg-white text-black hover:bg-zinc-100'
-                }`}
-                data-testid={`tts-speed-preset-${preset}`}
-              >
-                {preset}x
-              </button>
-            ))}
+          <div className="grid grid-cols-5 gap-1.5">
+            {[0.75, 1.0, 1.25, 1.5, 2.0].map((preset) => {
+              const active = Math.abs(ttsSpeed - preset) < 0.01;
+              return (
+                <button
+                  key={preset}
+                  onClick={() => updateTtsSpeed(preset)}
+                  className={`h-9 rounded-md text-xs font-semibold transition-colors duration-150 ${
+                    active
+                      ? 'bg-accent text-accent-foreground'
+                      : 'bg-card border border-border text-foreground hover:bg-popover'
+                  }`}
+                  data-testid={`tts-speed-preset-${preset}`}
+                >
+                  {preset}x
+                </button>
+              );
+            })}
           </div>
         </div>
-      </div>
+      </Section>
     </div>
   );
 };
+
+const ToggleRow = ({ label, description, value, onChange, testId }) => (
+  <button
+    onClick={onChange}
+    className="w-full flex items-center justify-between gap-4 rounded-xl bg-card border border-border p-4 hover:bg-popover transition-colors duration-150 text-left"
+    data-testid={testId}
+    role="switch"
+    aria-checked={value}
+  >
+    <div className="min-w-0">
+      <p className="text-base font-semibold text-foreground">{label}</p>
+      <p className="text-sm text-muted-foreground">{description}</p>
+    </div>
+    <span
+      className={`relative inline-flex h-7 w-12 flex-shrink-0 rounded-full transition-colors duration-150 ${
+        value ? 'bg-accent' : 'bg-popover'
+      }`}
+      aria-hidden="true"
+    >
+      <span
+        className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-background transition-transform duration-150 ${
+          value ? 'translate-x-5' : 'translate-x-0'
+        }`}
+      />
+    </span>
+  </button>
+);
 
 export default SettingsPanel;

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Volume2, Copy, Check, ArrowLeft, Download } from 'lucide-react';
+import { Volume2, Copy, Check, ArrowLeft, Download, Pause, Headphones, BookOpen, Sparkles, Loader2 } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useAccessibility } from '../contexts/AccessibilityContext';
@@ -7,135 +7,248 @@ import { useAccessibility } from '../contexts/AccessibilityContext';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+const MODES = [
+  { id: 'listen', label: 'Listen', icon: Headphones },
+  { id: 'read', label: 'Read', icon: BookOpen },
+  { id: 'simplify', label: 'Simplify', icon: Sparkles },
+];
+
 const ResultsDisplay = ({ scan, onBack }) => {
+  const [mode, setMode] = useState('read');
   const [playing, setPlaying] = useState(false);
+  const [audioEl, setAudioEl] = useState(null);
   const [copied, setCopied] = useState(false);
-  const [audioUrl, setAudioUrl] = useState(null);
+  const [simplified, setSimplified] = useState(null);
+  const [simplifying, setSimplifying] = useState(false);
   const { fontSize, ttsVoice, ttsSpeed } = useAccessibility();
 
-  const handleTextToSpeech = async () => {
+  const stopAudio = () => {
+    if (audioEl) {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      try { URL.revokeObjectURL(audioEl.src); } catch (_) {}
+    }
+    setAudioEl(null);
+    setPlaying(false);
+  };
+
+  const handlePlayPause = async () => {
+    if (playing) {
+      stopAudio();
+      return;
+    }
     try {
       setPlaying(true);
-      const response = await axios.post(`${API}/text-to-speech`, {
-        text: scan.extracted_text,
-        voice: ttsVoice,
-        speed: ttsSpeed
-      }, {
-        responseType: 'blob'
-      });
-
+      const response = await axios.post(
+        `${API}/text-to-speech`,
+        { text: scan.extracted_text, voice: ttsVoice, speed: ttsSpeed },
+        { responseType: 'blob' }
+      );
       const url = URL.createObjectURL(response.data);
-      setAudioUrl(url);
-      
       const audio = new Audio(url);
+      setAudioEl(audio);
       audio.play();
-      
-      audio.onended = () => {
-        setPlaying(false);
-      };
-      
-      toast.success('Playing audio');
-    } catch (error) {
-      console.error('TTS error:', error);
-      toast.error('Failed to generate audio');
+      audio.onended = () => { stopAudio(); };
+    } catch (err) {
+      console.error('TTS error:', err);
+      toast.error('Could not play audio');
       setPlaying(false);
     }
   };
 
+  const handleSimplify = async () => {
+    if (simplified || simplifying) return;
+    try {
+      setSimplifying(true);
+      const response = await axios.post(`${API}/simplify`, {
+        text: scan.extracted_text,
+      });
+      setSimplified(response.data.simplified_text);
+    } catch (err) {
+      console.error('Simplify error:', err);
+      toast.error('Could not simplify text');
+    } finally {
+      setSimplifying(false);
+    }
+  };
+
   const handleCopy = () => {
-    navigator.clipboard.writeText(scan.extracted_text);
+    const text = mode === 'simplify' && simplified ? simplified : scan.extracted_text;
+    navigator.clipboard.writeText(text);
     setCopied(true);
-    toast.success('Text copied to clipboard!');
-    setTimeout(() => setCopied(false), 2000);
+    toast.success('Copied');
+    setTimeout(() => setCopied(false), 1600);
   };
 
   const handleDownload = () => {
-    const element = document.createElement('a');
-    const file = new Blob([scan.extracted_text], { type: 'text/plain' });
-    element.href = URL.createObjectURL(file);
-    element.download = `scan-${new Date().getTime()}.txt`;
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-    toast.success('Text downloaded!');
+    const text = mode === 'simplify' && simplified ? simplified : scan.extracted_text;
+    const a = document.createElement('a');
+    const blob = new Blob([text], { type: 'text/plain' });
+    a.href = URL.createObjectURL(blob);
+    a.download = `accesslens-${new Date().getTime()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast.success('Downloaded');
   };
 
+  const handleModeChange = (next) => {
+    if (next === mode) return;
+    if (mode === 'listen' && playing) stopAudio();
+    setMode(next);
+    if (next === 'simplify' && !simplified && !simplifying) {
+      handleSimplify();
+    }
+  };
+
+  const textSizeClass = {
+    base: 'text-lg',
+    lg: 'text-xl',
+    xl: 'text-2xl',
+    '2xl': 'text-3xl',
+  }[fontSize] || 'text-lg';
+
   return (
-    <div className="w-full max-w-3xl mx-auto space-y-6" data-testid="results-display">
-      {/* Header */}
+    <div className="space-y-6 fade-in" data-testid="results-display">
+      {/* Top bar */}
       <div className="flex items-center justify-between">
         <button
           onClick={onBack}
-          className="h-12 px-6 rounded-lg font-bold bg-white text-black border-2 border-black hover:bg-zinc-100 shadow-brutal-sm active:translate-y-1 active:shadow-none flex items-center gap-2"
+          className="h-10 px-3 -ml-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-card flex items-center gap-1.5"
           data-testid="back-btn"
         >
-          <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
+          <ArrowLeft className="w-4 h-4" strokeWidth={2.25} />
           Back
         </button>
+        <p className="text-xs text-muted-foreground" data-testid="scan-timestamp">
+          {new Date(scan.timestamp).toLocaleString()}
+        </p>
       </div>
 
-      {/* Results Card */}
-      <div className="bg-white border-2 border-black rounded-2xl p-8 shadow-brutal-lg" data-testid="extracted-text-card">
-        <div className="space-y-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <h2 className="text-3xl font-heading font-extrabold mb-2">Extracted Text</h2>
-              <p className="text-base text-zinc-600">
-                {new Date(scan.timestamp).toLocaleString()}
-              </p>
-            </div>
-          </div>
-
-          {/* Text Content */}
-          <div className="p-6 bg-secondary border-2 border-black rounded-xl">
-            <p 
-              className={`whitespace-pre-wrap leading-relaxed font-medium text-size-${fontSize}`}
-              data-testid="extracted-text"
+      {/* Mode switcher */}
+      <div
+        role="tablist"
+        aria-label="Reading mode"
+        className="grid grid-cols-3 gap-1 p-1 bg-card rounded-xl border border-border"
+        data-testid="mode-switcher"
+      >
+        {MODES.map((m) => {
+          const Icon = m.icon;
+          const active = mode === m.id;
+          return (
+            <button
+              key={m.id}
+              role="tab"
+              aria-selected={active}
+              onClick={() => handleModeChange(m.id)}
+              className={`h-11 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-colors duration-150 ${
+                active
+                  ? 'bg-accent text-accent-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+              data-testid={`mode-${m.id}`}
             >
-              {scan.extracted_text}
+              <Icon className="w-4 h-4" strokeWidth={2.25} />
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Mode content */}
+      {mode === 'listen' && (
+        <div
+          className="rounded-2xl bg-card border border-border p-8 flex flex-col items-center text-center gap-5"
+          data-testid="listen-panel"
+        >
+          <button
+            onClick={handlePlayPause}
+            className={`w-24 h-24 rounded-full flex items-center justify-center transition-all duration-150 ${
+              playing
+                ? 'bg-accent/15 text-accent shadow-glow'
+                : 'bg-accent text-accent-foreground hover:bg-accent/90'
+            }`}
+            aria-label={playing ? 'Stop audio' : 'Play audio'}
+            data-testid="play-audio-btn"
+          >
+            {playing ? (
+              <Pause className="w-10 h-10" strokeWidth={2.25} />
+            ) : (
+              <Volume2 className="w-10 h-10" strokeWidth={2.25} />
+            )}
+          </button>
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-foreground" data-testid="listen-status">
+              {playing ? 'Playing…' : 'Tap to listen'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Voice: <span className="text-foreground capitalize">{ttsVoice}</span> · Speed:{' '}
+              <span className="text-foreground">{ttsSpeed.toFixed(2)}x</span>
             </p>
           </div>
-
-          {/* Action Buttons */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <button
-              onClick={handleTextToSpeech}
-              disabled={playing}
-              className="h-14 px-6 rounded-xl text-base font-bold bg-black text-white border-2 border-black hover:bg-zinc-800 shadow-brutal active:translate-y-1 active:shadow-brutal-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-              data-testid="play-audio-btn"
-            >
-              <Volume2 className={`w-5 h-5 ${playing ? 'animate-pulse' : ''}`} strokeWidth={2.5} />
-              {playing ? 'Playing...' : 'Play Audio'}
-            </button>
-
-            <button
-              onClick={handleCopy}
-              className="h-14 px-6 rounded-xl text-base font-bold bg-white text-black border-2 border-black hover:bg-zinc-100 shadow-brutal active:translate-y-1 active:shadow-brutal-sm flex items-center justify-center gap-2"
-              data-testid="copy-text-btn"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-5 h-5" strokeWidth={2.5} />
-                  Copied!
-                </>
-              ) : (
-                <>
-                  <Copy className="w-5 h-5" strokeWidth={2.5} />
-                  Copy Text
-                </>
-              )}
-            </button>
-
-            <button
-              onClick={handleDownload}
-              className="h-14 px-6 rounded-xl text-base font-bold bg-white text-black border-2 border-black hover:bg-zinc-100 shadow-brutal active:translate-y-1 active:shadow-brutal-sm flex items-center justify-center gap-2"
-              data-testid="download-text-btn"
-            >
-              <Download className="w-5 h-5" strokeWidth={2.5} />
-              Download
-            </button>
-          </div>
         </div>
+      )}
+
+      {mode === 'read' && (
+        <div className="rounded-2xl bg-card border border-border p-6 sm:p-8" data-testid="read-panel">
+          <p
+            className={`whitespace-pre-wrap leading-relaxed font-medium text-foreground ${textSizeClass}`}
+            data-testid="extracted-text"
+          >
+            {scan.extracted_text}
+          </p>
+        </div>
+      )}
+
+      {mode === 'simplify' && (
+        <div className="rounded-2xl bg-card border border-border p-6 sm:p-8 font-dyslexia" data-testid="simplify-panel">
+          {simplifying ? (
+            <div className="flex flex-col items-center justify-center gap-3 py-12 text-muted-foreground">
+              <Loader2 className="w-7 h-7 text-accent animate-spin" />
+              <p className="text-sm font-medium">Rewriting in plain language…</p>
+            </div>
+          ) : simplified ? (
+            <p
+              className={`whitespace-pre-wrap leading-loose font-medium text-foreground ${textSizeClass}`}
+              data-testid="simplified-text"
+            >
+              {simplified}
+            </p>
+          ) : (
+            <div className="flex flex-col items-center gap-3 py-12">
+              <button
+                onClick={handleSimplify}
+                className="h-11 px-5 rounded-lg bg-accent text-accent-foreground font-semibold flex items-center gap-2"
+                data-testid="simplify-retry-btn"
+              >
+                <Sparkles className="w-4 h-4" strokeWidth={2.25} />
+                Simplify
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Secondary actions */}
+      <div className="flex items-center gap-2 justify-end">
+        <button
+          onClick={handleCopy}
+          className="h-10 px-3 rounded-lg bg-card border border-border text-sm font-medium text-foreground hover:bg-popover flex items-center gap-1.5"
+          aria-label="Copy text"
+          data-testid="copy-text-btn"
+        >
+          {copied ? <Check className="w-4 h-4 text-accent" strokeWidth={2.5} /> : <Copy className="w-4 h-4" strokeWidth={2.25} />}
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+        <button
+          onClick={handleDownload}
+          className="h-10 px-3 rounded-lg bg-card border border-border text-sm font-medium text-foreground hover:bg-popover flex items-center gap-1.5"
+          aria-label="Download text"
+          data-testid="download-text-btn"
+        >
+          <Download className="w-4 h-4" strokeWidth={2.25} />
+          Download
+        </button>
       </div>
     </div>
   );

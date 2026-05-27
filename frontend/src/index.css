@@ -1,9 +1,8 @@
-@import '@fontsource/manrope/400.css';
-@import '@fontsource/manrope/700.css';
-@import '@fontsource/manrope/800.css';
-@import '@fontsource/public-sans/400.css';
-@import '@fontsource/public-sans/500.css';
-@import '@fontsource/public-sans/700.css';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/lexend/400.css';
+@import '@fontsource/lexend/500.css';
+@import '@fontsource/lexend/700.css';
 
 @tailwind base;
 @tailwind components;
@@ -11,48 +10,29 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 0%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 0%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 0%;
-    --primary: 0 0% 0%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 40%;
-    --accent: 51 100% 50%;
-    --accent-foreground: 0 0% 0%;
-    --destructive: 0 84% 50%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 0%;
-    --input: 0 0% 90%;
-    --ring: 0 0% 0%;
+    /* AccessLens Dark Theme — WCAG AA / AAA */
+    --background: 240 6% 5%;           /* #09090B */
+    --foreground: 0 0% 98%;            /* #FAFAFA */
+    --card: 240 4% 10%;                /* #18181B */
+    --card-foreground: 0 0% 98%;
+    --popover: 240 4% 15%;             /* #27272A */
+    --popover-foreground: 0 0% 98%;
+    --primary: 187 86% 53%;            /* cyan #22D3EE */
+    --primary-foreground: 195 80% 15%; /* deep teal #083344 */
+    --secondary: 240 4% 10%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 4% 15%;
+    --muted-foreground: 240 5% 65%;    /* #A1A1AA */
+    --accent: 187 86% 53%;
+    --accent-foreground: 195 80% 15%;
+    --destructive: 0 91% 71%;          /* #F87171 */
+    --destructive-foreground: 0 0% 98%;
+    --success: 142 71% 58%;            /* #4ADE80 */
+    --warning: 38 96% 56%;             /* #FBBF24 */
+    --border: 240 4% 18%;              /* subtle #2A2A30 */
+    --input: 240 4% 12%;
+    --ring: 187 86% 53%;
     --radius: 1rem;
-  }
-
-  .dark {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 100%;
-    --card: 0 0% 0%;
-    --card-foreground: 0 0% 100%;
-    --popover: 0 0% 0%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 0 0% 100%;
-    --primary-foreground: 0 0% 0%;
-    --secondary: 0 0% 15%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 60%;
-    --accent: 51 100% 50%;
-    --accent-foreground: 0 0% 0%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 100%;
-    --input: 0 0% 15%;
-    --ring: 51 100% 50%;
   }
 }
 
@@ -60,66 +40,76 @@
   * {
     @apply border-border;
   }
+  html {
+    color-scheme: dark;
+  }
   body {
-    @apply bg-background text-foreground;
-    font-family: 'Public Sans', sans-serif;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
     line-height: 1.6;
+    font-feature-settings: "ss01", "cv01";
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
     font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  /* Focus ring — keyboard accessibility */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  /* Custom scrollbar (subtle) */
+  ::selection {
+    background: hsl(var(--accent) / 0.3);
+    color: hsl(var(--foreground));
   }
 }
 
 /* Color Blindness Filters */
-.filter-protanopia {
-  filter: url(#protanopia-filter);
-}
+.filter-protanopia { filter: url(#protanopia-filter); }
+.filter-deuteranopia { filter: url(#deuteranopia-filter); }
+.filter-tritanopia { filter: url(#tritanopia-filter); }
+.filter-achromatopsia { filter: grayscale(100%); }
 
-.filter-deuteranopia {
-  filter: url(#deuteranopia-filter);
-}
-
-.filter-tritanopia {
-  filter: url(#tritanopia-filter);
-}
-
-.filter-achromatopsia {
-  filter: grayscale(100%);
-}
-
-/* High Contrast Mode */
+/* High Contrast Mode — push to pure black/white */
 .high-contrast {
   --background: 0 0% 0%;
   --foreground: 0 0% 100%;
+  --card: 0 0% 0%;
+  --card-foreground: 0 0% 100%;
   --border: 0 0% 100%;
-  --primary: 0 0% 100%;
-  --primary-foreground: 0 0% 0%;
+  --muted-foreground: 0 0% 90%;
 }
 
-.high-contrast .high-contrast-invert {
-  background: white !important;
-  color: black !important;
-  border-color: black !important;
+/* Dyslexia-friendly body font (Lexend) — extra spacing */
+.font-dyslexia,
+.font-dyslexia body,
+body.font-dyslexia {
+  font-family: 'Lexend', system-ui, sans-serif !important;
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
 }
 
-/* Font Size Classes */
-.text-size-base {
-  font-size: 1rem;
-  line-height: 1.6;
-}
+/* Font Size Classes — applied to <html> */
+.text-size-base { font-size: 1rem; line-height: 1.6; }
+.text-size-lg   { font-size: 1.125rem; line-height: 1.65; }
+.text-size-xl   { font-size: 1.25rem; line-height: 1.7; }
+.text-size-2xl  { font-size: 1.5rem; line-height: 1.7; }
 
-.text-size-lg {
-  font-size: 1.25rem;
-  line-height: 1.6;
+/* Subtle pulse for processing states */
+@keyframes al-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
+.al-pulse { animation: al-pulse 1.4s ease-in-out infinite; }
 
-.text-size-xl {
-  font-size: 1.5rem;
-  line-height: 1.6;
-}
-
-.text-size-2xl {
-  font-size: 1.875rem;
-  line-height: 1.6;
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
