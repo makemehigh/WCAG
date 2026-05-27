@@ -1,149 +1,119 @@
 {
-  "design_system": {
-    "identity": {
-      "name": "AccessLens",
-      "tone": "Empowering, Clear, Stable, Trustworthy",
-      "description": "A precision tool for visual accessibility, prioritizing clarity over decoration."
-    },
-    "typography": {
-      "font_family": {
-        "headings": "Manrope, sans-serif",
-        "body": "Public Sans, sans-serif",
-        "mono": "JetBrains Mono, monospace"
-      },
-      "weights": {
-        "regular": 400,
-        "medium": 500,
-        "bold": 700,
-        "black": 900
-      },
-      "scale": {
-        "h1": "text-4xl md:text-5xl font-extrabold tracking-tight",
-        "h2": "text-3xl md:text-4xl font-bold tracking-tight",
-        "h3": "text-2xl md:text-3xl font-bold",
-        "body_lg": "text-lg md:text-xl leading-relaxed",
-        "body_base": "text-base md:text-lg leading-relaxed",
-        "caption": "text-sm font-medium tracking-wide uppercase"
-      },
-      "rules": [
-        "NEVER use font weights below 400 (Light/Thin are FORBIDDEN).",
-        "Headings must use 'Manrope'. Body must use 'Public Sans'.",
-        "Line height should be loose (1.6) for body text to aid reading.",
-        "Letter spacing for headings should be tight (-0.02em), but normal for body."
-      ]
-    },
-    "colors": {
-      "palette": {
-        "light": {
-          "background": "#FFFFFF",
-          "foreground": "#000000",
-          "primary": "#000000",
-          "primary_foreground": "#FFFFFF",
-          "secondary": "#F4F4F5",
-          "secondary_foreground": "#18181B",
-          "accent": "#FFD700",
-          "accent_foreground": "#000000",
-          "destructive": "#DC2626",
-          "destructive_foreground": "#FFFFFF",
-          "border": "#000000",
-          "input": "#E4E4E7",
-          "ring": "#000000"
-        },
-        "dark": {
-          "background": "#000000",
-          "foreground": "#FFFFFF",
-          "primary": "#FFFFFF",
-          "primary_foreground": "#000000",
-          "secondary": "#27272A",
-          "secondary_foreground": "#FFFFFF",
-          "accent": "#FFD700",
-          "accent_foreground": "#000000",
-          "destructive": "#EF4444",
-          "destructive_foreground": "#FFFFFF",
-          "border": "#FFFFFF",
-          "input": "#27272A",
-          "ring": "#FFD700"
-        }
-      },
-      "usage_rules": [
-        "Contrast Ratio: All text MUST meet WCAG AAA (7:1).",
-        "Borders: Use 2px solid borders for inputs and cards to ensure visibility.",
-        "Focus States: MUST use a thick (3px) outline in Accent color (#FFD700 or Blue).",
-        "No subtle grays for essential text. Use Zinc-700 or darker in light mode."
-      ]
-    },
-    "layout": {
-      "spacing": {
-        "container_padding": "p-6 md:p-8",
-        "section_gap": "gap-8 md:gap-12",
-        "item_gap": "gap-4"
-      },
-      "grid_strategy": "Mobile-first stacked layout. Use 'grid-cols-1' by default. On desktop, use 'grid-cols-12' with 'col-span-6' for split views.",
-      "touch_targets": "All interactive elements MUST be at least 48px (h-12) in height."
-    },
-    "components": {
-      "buttons": {
-        "default": "h-14 px-8 rounded-xl text-lg font-bold border-2 border-transparent hover:border-black hover:bg-white hover:text-black transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 active:shadow-none",
-        "secondary": "h-14 px-8 rounded-xl text-lg font-bold bg-white text-black border-2 border-black hover:bg-zinc-100 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 active:shadow-none",
-        "ghost": "h-12 px-6 rounded-lg font-medium hover:bg-zinc-100 text-base"
-      },
-      "cards": {
-        "style": "bg-white border-2 border-black rounded-2xl p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]",
-        "hover": "hover:-translate-y-1 hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transition-transform"
-      },
-      "inputs": {
-        "style": "h-14 rounded-xl border-2 border-black px-4 text-lg focus-visible:ring-4 focus-visible:ring-yellow-400 focus-visible:ring-offset-0"
-      }
-    },
-    "visual_enhancers": {
-      "icons": "Use 'Lucide React' icons. Stroke width MUST be 2px or 2.5px for visibility.",
-      "textures": "Avoid noisy textures that reduce contrast. Use solid, flat colors.",
-      "animations": "Micro-interactions only. No sweeping parallax. Use 'framer-motion' for smooth layout changes (layout prop)."
-    },
-    "accessibility": {
-      "aria": "All interactive elements must have aria-labels if no text is present.",
-      "focus": "Visible focus indicators are MANDATORY.",
-      "screen_reader": "Ensure logical tab order. Use semantic HTML (<main>, <nav>, <article>)."
+  "theme": "Premium Accessible Dark",
+  "archetype": "Hybrid: Organic/Accessible & High-Contrast Swiss",
+  "global_rules": [
+    "Use ONLY valid HTML elements with Tailwind CSS for layout, avoiding heavy structural components.",
+    "ALL interactive elements MUST include a data-testid attribute in kebab-case (e.g., data-testid=\"scan-button\").",
+    "Ensure the application strictly follows a mobile-first approach, prioritizing touch targets (min 48px height) and readability.",
+    "Do not add any decorative UI that distracts from the core content."
+  ],
+  "color_system": {
+    "description": "Deep neutral background with highly legible text and one vibrant, clear accent color (Cyan) to draw attention to primary actions without causing eye strain. Designed for WCAG AAA compliance where possible.",
+    "tokens": {
+      "bg-primary": { "hex": "#09090B", "usage": "Main app background (Body, Main screens)", "contrast": "18.5:1 with text-primary (AAA)" },
+      "bg-secondary": { "hex": "#18181B", "usage": "Cards, sections, secondary containers", "contrast": "16.1:1 with text-primary (AAA)" },
+      "bg-elevated": { "hex": "#27272A", "usage": "Modals, popovers, floating elements", "contrast": "12.5:1 with text-primary (AAA)" },
+      "text-primary": { "hex": "#FAFAFA", "usage": "Headings, primary body text, essential information", "contrast": "18.5:1 on bg-primary" },
+      "text-secondary": { "hex": "#A1A1AA", "usage": "Subtitles, timestamps, secondary information", "contrast": "7.5:1 on bg-primary (AAA for large text, AA for normal)" },
+      "text-muted": { "hex": "#71717A", "usage": "Disabled states, minimal placeholders", "contrast": "4.5:1 on bg-primary (AA)" },
+      "accent": { "hex": "#22D3EE", "usage": "Primary buttons, active states, focus indicators", "contrast": "13.5:1 on bg-primary (AAA)" },
+      "accent-hover": { "hex": "#06B6D4", "usage": "Hover state for primary buttons", "contrast": "11.2:1 on bg-primary" },
+      "accent-on": { "hex": "#083344", "usage": "Text rendered inside accent colored elements", "contrast": "9.1:1 against accent (AAA)" },
+      "success": { "hex": "#4ADE80", "usage": "Success feedback, processing complete states", "contrast": "12.8:1 on bg-primary" },
+      "warning": { "hex": "#FBBF24", "usage": "Warning messages, missing permissions", "contrast": "12.4:1 on bg-primary" },
+      "error": { "hex": "#F87171", "usage": "Error states, destructive actions (delete scan)", "contrast": "7.5:1 on bg-primary" },
+      "focus-ring": { "hex": "#22D3EE", "usage": "Keyboard accessibility focus outline", "contrast": "13.5:1 on bg-primary" }
     }
   },
-  "assets": {
-    "images": {
-      "demo_samples": [
-        {
-          "url": "https://images.unsplash.com/photo-1690725657997-ece796250bdf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHwxfHxwcm9kdWN0JTIwbGFiZWwlMjB0ZXh0JTIwY2xvc2UlMjB1cHxlbnwwfHx8fDE3NzMzNDIzNTF8MA&ixlib=rb-4.1.0&q=85",
-          "alt": "Aesop product label close-up",
-          "category": "demo"
-        },
-        {
-          "url": "https://images.unsplash.com/photo-1729700985357-d81e41c8b53c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTV8MHwxfHNlYXJjaHw0fHxwcm9kdWN0JTIwbGFiZWwlMjB0ZXh0JTIwY2xvc2UlMjB1cHxlbnwwfHx8fDE3NzMzNDIzNTF8MA&ixlib=rb-4.1.0&q=85",
-          "alt": "Supplement facts label text",
-          "category": "demo"
-        },
-        {
-          "url": "https://images.unsplash.com/photo-1707692114794-b5364fbd631c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwxfHxzdHJlZXQlMjBzaWduJTIwdGV4dHxlbnwwfHx8fDE3NzMzNDIzNTV8MA&ixlib=rb-4.1.0&q=85",
-          "alt": "Road closed street sign",
-          "category": "demo"
-        },
-        {
-          "url": "https://images.unsplash.com/photo-1714375123797-2be5b2c7bcc3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwzfHxzdHJlZXQlMjBzaWduJTIwdGV4dHxlbnwwfHx8fDE3NzMzNDIzNTV8MA&ixlib=rb-4.1.0&q=85",
-          "alt": "Stop sign red",
-          "category": "demo"
-        }
+  "typography": {
+    "description": "Clear, distinct, and spacious typography. Utilizing 'Atkinson Hyperlegible' or 'Lexend' for enhanced readability (differentiation of confusing characters like l, I, 1).",
+    "font_family": "font-sans: 'Atkinson Hyperlegible', system-ui, sans-serif",
+    "scale": {
+      "heading_1": "text-2xl sm:text-3xl font-bold tracking-tight leading-tight",
+      "heading_2": "text-xl sm:text-2xl font-semibold tracking-tight leading-snug",
+      "body_primary": "text-lg font-medium leading-relaxed",
+      "body_secondary": "text-base font-normal leading-relaxed text-secondary",
+      "caption": "text-sm font-medium tracking-wide uppercase text-muted"
+    }
+  },
+  "spacing_and_shapes": {
+    "description": "Moving away from heavy neo-brutalism. Using smooth radii and subtle/flat structural separation to reduce cognitive overload.",
+    "border_radius": {
+      "cards": "rounded-2xl",
+      "buttons": "rounded-xl",
+      "pills": "rounded-full"
+    },
+    "borders": "No harsh black borders. Use border-zinc-800 for subtle definition where needed.",
+    "shadows": "Remove heavy brutalist drop shadows. Use subtle shadow-lg for floating elements, otherwise keep flat."
+  },
+  "layout_refinements": {
+    "Scanner.js": {
+      "goal": "Minimalist and distraction-free scanning",
+      "changes": [
+        "Add a clear, subtle SVG focus frame/bounding box in the center of the screen.",
+        "Include concise guidance text floating above the button: 'Point camera at text'.",
+        "Make the main 'Take Photo' / 'Upload' actions float seamlessly at the bottom without blocking the camera frame.",
+        "Add subtle visual processing feedback (e.g., a cyan loading spinner or glowing border) when analyzing."
+      ]
+    },
+    "ResultsDisplay.js": {
+      "goal": "Effortless consumption of extracted text",
+      "changes": [
+        "Implement a clear, 3-segment toggle (Tabs component) at the top: [Listen | Read | Simplify].",
+        "Listen Mode: Large prominent play/pause button, audio waveform visualizer, and speed controls.",
+        "Read Mode: Large, high-contrast extracted text. Option to tweak size directly here if possible.",
+        "Simplify Mode: Show a summarized, plain-language version of the text.",
+        "Move 'Copy' and 'Download' to secondary icon buttons to reduce primary clutter."
+      ]
+    },
+    "SettingsPanel.js": {
+      "goal": "Quick access to essential accessibility profiles",
+      "changes": [
+        "Group settings. Top section must be 'Accessibility Profiles' (4 large, tap-friendly buttons in a 2x2 grid: Blind, Low Vision, Dyslexia, Colorblind).",
+        "When a profile is tapped, auto-adjust the granular settings below (e.g., Blind -> Max TTS speed; Low Vision -> High Contrast + Large Font).",
+        "Consolidate granular sliders/toggles below the presets in a clean list format."
+      ]
+    },
+    "HistoryList.js": {
+      "goal": "Scannable and clean",
+      "changes": [
+        "Remove bulky borders from cards.",
+        "Use simple bg-secondary rows with flex layout.",
+        "Hierarchy: Date (text-secondary text-sm), Snippet (text-primary text-lg truncate), Action (Delete icon button, color-error)."
       ]
     }
+  },
+  "clutter_reduction": {
+    "elements_to_remove": [
+      "Heavy 2px black borders and brutalist offset shadows from all elements.",
+      "Redundant labels (e.g., icons next to text that already explains the action perfectly).",
+      "Excessive color mixing—stick strictly to the neutral palette + cyan accent.",
+      "Decorative backgrounds or patterns.",
+      "Extraneous copy/download buttons taking up primary real estate on the results screen (move to a cohesive action bar)."
+    ]
+  },
+  "motion": {
+    "description": "Minimal, fast, and accessible animations that don't trigger motion sickness.",
+    "guidelines": [
+      "Keep durations under 200ms.",
+      "Use 'ease-out' for entrances, 'ease-in' for exits.",
+      "Implement media query (prefers-reduced-motion) to disable animations for sensitive users.",
+      "Subtle opacity fades rather than large scaling or sliding."
+    ]
+  },
+  "css_variables": {
+    "description": "Snippets to replace existing configurations in index.css and tailwind.config.js",
+    "index_css": ":root { --background: 240 10% 3.9%; --foreground: 0 0% 98%; --card: 240 10% 3.9%; --card-foreground: 0 0% 98%; --popover: 240 10% 3.9%; --popover-foreground: 0 0% 98%; --primary: 189 94% 43%; --primary-foreground: 195 80% 15%; --secondary: 240 3.7% 15.9%; --secondary-foreground: 0 0% 98%; --muted: 240 3.7% 15.9%; --muted-foreground: 240 5% 64.9%; --accent: 189 94% 43%; --accent-foreground: 195 80% 15%; --destructive: 0 62.8% 30.6%; --destructive-foreground: 0 0% 98%; --border: 240 3.7% 15.9%; --input: 240 3.7% 15.9%; --ring: 189 94% 43%; --radius: 1rem; }",
+    "tailwind_config_extensions": "fontFamily: { sans: ['Atkinson Hyperlegible', 'system-ui', 'sans-serif'] }, colors: { primary: { DEFAULT: '#09090B' }, accent: { DEFAULT: '#22D3EE', hover: '#06B6D4', text: '#083344' } }"
   },
   "instructions_to_main_agent": [
-    "1. INSTALL FONTS: Add '@fontsource/manrope' and '@fontsource/public-sans' to package.json immediately.",
-    "2. TAILWIND CONFIG: Update tailwind.config.js to use the specific colors and border radius defined above.",
-    "3. SHADCN OVERRIDE: When using Shadcn components, YOU MUST override the default styles to match the 'Neo-Brutalist' accessible style (thick borders, hard shadows). Do not use the default soft styles.",
-    "4. HIGH CONTRAST TOGGLE: Implement a context/provider for High Contrast mode that swaps the CSS variables.",
-    "5. TESTING: Add 'data-testid' to every button, input, and link.",
-    "6. DO NOT use gradients for text or backgrounds. Flat colors only for maximum readability."
-  ],
-  "universal_guidelines": [
-    "Avoid 'AI slop' - no generic centered layouts.",
-    "Use 2-3x more spacing than typical.",
-    "Every interaction needs a micro-animation (scale, color shift).",
-    "Use 'sonner' for toasts."
+    "Read this design_guidelines.json completely.",
+    "Update /app/frontend/src/index.css and tailwind.config.js to remove Neo-brutalist styles and apply the Dark Theme variables provided.",
+    "Refine App.js to ensure background-primary and text-primary base classes are applied securely.",
+    "Update Scanner.js: Remove borders, add SVG focus area, float the action buttons, add 'Point camera at text' feedback, ensure data-testid is added.",
+    "Update ResultsDisplay.js: Implement Shadcn Tabs for the [Listen | Read | Simplify] mode switcher. Clean up the action buttons. Ensure data-testid is present.",
+    "Update SettingsPanel.js: Add a 2x2 grid for the 4 Accessibility profiles (Blind, Low Vision, Dyslexia, Colorblind). Ensure toggles update context state.",
+    "Update HistoryList.js: Remove brutalist shadows, make cards flat with bg-secondary, refine text hierarchy.",
+    "Ensure ALL interactive elements contain a data-testid attribute in kebab-case."
   ]
 }
