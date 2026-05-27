@@ -69,9 +69,18 @@ const HistoryList = ({ onSelectScan }) => {
         <ul className="space-y-2" role="list">
           {scans.map((scan) => (
             <li key={scan.id}>
-              <button
+              <div
                 onClick={() => onSelectScan(scan)}
-                className="w-full text-left rounded-xl bg-card border border-border p-4 hover:bg-popover transition-colors duration-150 flex items-start gap-3 group"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectScan(scan);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label={`Open scan from ${new Date(scan.timestamp).toLocaleString()}`}
+                className="cursor-pointer rounded-xl bg-card border border-border p-4 hover:bg-popover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150 flex items-start gap-3 group"
                 data-testid={`history-item-${scan.id}`}
               >
                 <div className="flex-1 min-w-0">
@@ -94,9 +103,10 @@ const HistoryList = ({ onSelectScan }) => {
                   <ChevronRight
                     className="w-5 h-5 text-muted-foreground group-hover:text-foreground"
                     strokeWidth={2}
+                    aria-hidden="true"
                   />
                 </div>
-              </button>
+              </div>
             </li>
           ))}
         </ul>
