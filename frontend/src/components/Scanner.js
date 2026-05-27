@@ -33,7 +33,7 @@ const Scanner = ({ onScanComplete }) => {
         onScanComplete(response.data);
       } catch (err) {
         console.error('Scan error:', err);
-        toast.error('Could not extract text. Try again.');
+        toast.error("Couldn't read that — try again.");
       } finally {
         setScanning(false);
         setPreviewSrc(null);
@@ -43,21 +43,13 @@ const Scanner = ({ onScanComplete }) => {
   };
 
   return (
-    <div className="space-y-8" data-testid="scanner-container">
-      {/* Title block */}
-      <div className="space-y-1.5">
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" data-testid="scanner-title">
-          Scan text
-        </h2>
-        <p className="text-base text-muted-foreground" data-testid="scanner-subtitle">
-          Point your camera at any printed text — we'll read it for you.
-        </p>
-      </div>
-
-      {/* Focus frame */}
+    <div className="space-y-6" data-testid="scanner-container">
+      {/* Immersive focus frame — title-less, frame-first */}
       <div className="scan-frame" data-testid="scan-frame">
+        <span className="corner-tl" aria-hidden="true" />
         <span className="corner-tr" aria-hidden="true" />
         <span className="corner-bl" aria-hidden="true" />
+        <span className="corner-br" aria-hidden="true" />
 
         {previewSrc ? (
           <img
@@ -66,33 +58,38 @@ const Scanner = ({ onScanComplete }) => {
             className="absolute inset-0 w-full h-full object-cover"
           />
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-muted-foreground">
-            <ScanLine className="w-10 h-10 text-accent al-pulse" strokeWidth={1.75} aria-hidden="true" />
-            <p className="text-base font-medium" data-testid="scanner-guidance">
-              Point camera at text
-            </p>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <ScanLine className="w-12 h-12 text-accent/70 al-pulse" strokeWidth={1.5} aria-hidden="true" />
           </div>
         )}
 
         {scanning && (
           <>
             <span className="scan-sweep" aria-hidden="true" />
-            <div className="absolute inset-0 bg-background/70 flex flex-col items-center justify-center gap-3">
-              <Loader2 className="w-8 h-8 text-accent animate-spin" />
+            <div className="absolute inset-0 bg-background/75 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+              <Loader2 className="w-7 h-7 text-accent animate-spin" />
               <p className="text-sm font-medium text-foreground" data-testid="scanning-status">
-                Reading text…
+                Reading…
               </p>
             </div>
           </>
         )}
       </div>
 
+      {/* Guidance — single line, calm, between frame and CTAs */}
+      <p
+        className="text-center text-[15px] text-muted-foreground"
+        data-testid="scanner-guidance"
+      >
+        Point your camera at any printed text.
+      </p>
+
       {/* Primary actions */}
-      <div className="grid grid-cols-2 gap-3" role="group" aria-label="Capture options">
+      <div className="space-y-2.5">
         <button
           onClick={() => cameraInputRef.current?.click()}
           disabled={scanning}
-          className="h-14 rounded-xl bg-accent text-accent-foreground font-semibold flex items-center justify-center gap-2 transition-colors duration-150 hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="w-full h-14 rounded-2xl bg-accent text-accent-foreground font-semibold text-[15px] flex items-center justify-center gap-2 transition-all duration-150 hover:bg-accent/90 active:scale-[0.985] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           data-testid="camera-capture-btn"
         >
           <Camera className="w-5 h-5" strokeWidth={2.25} />
@@ -102,11 +99,11 @@ const Scanner = ({ onScanComplete }) => {
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={scanning}
-          className="h-14 rounded-xl bg-card text-foreground font-semibold border border-border flex items-center justify-center gap-2 transition-colors duration-150 hover:bg-popover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="w-full h-14 rounded-2xl bg-card text-foreground font-medium text-[15px] flex items-center justify-center gap-2 transition-colors duration-150 hover:bg-popover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           data-testid="upload-file-btn"
         >
-          <Upload className="w-5 h-5" strokeWidth={2.25} />
-          Upload
+          <Upload className="w-4 h-4" strokeWidth={2} />
+          Choose from library
         </button>
       </div>
 

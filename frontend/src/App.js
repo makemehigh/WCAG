@@ -19,11 +19,11 @@ const Navigation = () => {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-t border-border"
+      className="fixed bottom-0 left-0 right-0 z-50 bg-background/85 backdrop-blur-xl border-t border-border"
       data-testid="bottom-navigation"
     >
-      <div className="max-w-2xl mx-auto px-4">
-        <div className="grid grid-cols-3 gap-1 py-2">
+      <div className="max-w-md mx-auto px-6">
+        <div className="flex items-center justify-between py-3">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -32,15 +32,23 @@ const Navigation = () => {
                 key={item.path}
                 to={item.path}
                 aria-current={isActive ? 'page' : undefined}
-                className={`group h-14 rounded-xl flex flex-col items-center justify-center gap-1 transition-colors duration-150 ${
-                  isActive
-                    ? 'text-accent'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                aria-label={item.label}
+                className="group relative flex flex-col items-center justify-center w-16 h-12 transition-colors duration-150"
                 data-testid={`nav-${item.label.toLowerCase()}`}
               >
-                <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 2} />
-                <span className="text-xs font-medium">{item.label}</span>
+                <Icon
+                  className={`w-[22px] h-[22px] transition-colors duration-150 ${
+                    isActive ? 'text-accent' : 'text-muted-foreground group-hover:text-foreground'
+                  }`}
+                  strokeWidth={isActive ? 2.25 : 1.85}
+                />
+                <span
+                  className={`mt-1 w-1 h-1 rounded-full transition-opacity duration-150 ${
+                    isActive ? 'bg-accent opacity-100' : 'opacity-0'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="sr-only">{item.label}</span>
               </Link>
             );
           })}
@@ -98,20 +106,14 @@ function App() {
         </svg>
 
         <BrowserRouter>
-          {/* Header — minimal, no chunky borders */}
-          <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border">
-            <div className="max-w-2xl mx-auto px-5 py-4 flex items-center gap-2.5">
-              <div
-                className="w-8 h-8 rounded-lg bg-accent/15 text-accent flex items-center justify-center"
-                aria-hidden="true"
-              >
-                <ScanLine className="w-5 h-5" strokeWidth={2.25} />
-              </div>
-              <h1 className="text-base font-bold tracking-tight">AccessLens</h1>
+          {/* Minimal header */}
+          <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl">
+            <div className="max-w-md mx-auto px-6 h-14 flex items-center">
+              <h1 className="text-[15px] font-bold tracking-tight">AccessLens</h1>
             </div>
           </header>
 
-          <main className="max-w-2xl mx-auto px-5 py-8 fade-in">
+          <main className="max-w-md mx-auto px-6 pt-6 pb-10 fade-in">
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/history" element={<HistoryPage />} />
@@ -127,11 +129,12 @@ function App() {
           theme="dark"
           toastOptions={{
             style: {
-              background: 'hsl(240 4% 10%)',
+              background: 'hsl(240 4% 9%)',
               color: 'hsl(0 0% 98%)',
-              border: '1px solid hsl(240 4% 18%)',
+              border: '1px solid hsl(240 4% 16%)',
               borderRadius: '12px',
               fontWeight: '500',
+              fontSize: '14px',
             },
           }}
         />

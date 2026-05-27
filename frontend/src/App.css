@@ -2,94 +2,66 @@
   min-height: 100vh;
 }
 
-/* Scan focus frame (decorative SVG corners) */
+/* Scan focus frame — taller, immersive, all 4 corner brackets */
 .scan-frame {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 4;
   width: 100%;
-  border-radius: 1.25rem;
-  background: hsl(var(--card));
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 50% 50%, hsl(240 4% 11%) 0%, hsl(240 4% 7%) 70%);
   overflow: hidden;
   border: 1px solid hsl(var(--border));
 }
 
-.scan-frame::before,
-.scan-frame::after {
-  content: "";
-  position: absolute;
-  width: 56px;
-  height: 56px;
-  border: 3px solid hsl(var(--accent));
-  border-radius: 8px;
-  pointer-events: none;
-}
-.scan-frame::before {
-  top: 16px; left: 16px;
-  border-right: none;
-  border-bottom: none;
-}
-.scan-frame::after {
-  bottom: 16px; right: 16px;
-  border-left: none;
-  border-top: none;
-}
-
+.scan-frame .corner-tl,
 .scan-frame .corner-tr,
-.scan-frame .corner-bl {
+.scan-frame .corner-bl,
+.scan-frame .corner-br {
   position: absolute;
-  width: 56px;
-  height: 56px;
-  border: 3px solid hsl(var(--accent));
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  border: 2.5px solid hsl(var(--accent));
   pointer-events: none;
 }
-.scan-frame .corner-tr {
-  top: 16px; right: 16px;
-  border-left: none;
-  border-bottom: none;
-}
-.scan-frame .corner-bl {
-  bottom: 16px; left: 16px;
-  border-right: none;
-  border-top: none;
-}
+.scan-frame .corner-tl { top: 16px; left: 16px; border-right: none; border-bottom: none; border-top-left-radius: 14px; }
+.scan-frame .corner-tr { top: 16px; right: 16px; border-left: none; border-bottom: none; border-top-right-radius: 14px; }
+.scan-frame .corner-bl { bottom: 16px; left: 16px; border-right: none; border-top: none; border-bottom-left-radius: 14px; }
+.scan-frame .corner-br { bottom: 16px; right: 16px; border-left: none; border-top: none; border-bottom-right-radius: 14px; }
 
-/* Scanning sweep animation */
+/* Scanning sweep */
 .scan-sweep {
   position: absolute;
   left: 16px;
   right: 16px;
   height: 2px;
   background: linear-gradient(90deg, transparent, hsl(var(--accent)), transparent);
-  box-shadow: 0 0 16px hsl(var(--accent) / 0.6);
+  box-shadow: 0 0 16px hsl(var(--accent) / 0.5);
   animation: scan-sweep 1.8s ease-in-out infinite;
 }
 @keyframes scan-sweep {
   0% { top: 16px; opacity: 0; }
   10% { opacity: 1; }
-  50% { opacity: 1; }
   90% { opacity: 1; }
   100% { top: calc(100% - 16px); opacity: 0; }
 }
 
 /* Loading Spinner */
 .loading-spinner {
-  border: 3px solid hsl(var(--border));
-  border-top: 3px solid hsl(var(--accent));
+  border: 2.5px solid hsl(var(--border));
+  border-top: 2.5px solid hsl(var(--accent));
   border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  animation: spin 0.9s linear infinite;
+  width: 28px;
+  height: 28px;
+  animation: spin 0.85s linear infinite;
 }
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
 
-/* Subtle fade-in entry */
+/* Fade-in entry */
 .fade-in {
-  animation: fade-in 180ms ease-out both;
+  animation: fade-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
